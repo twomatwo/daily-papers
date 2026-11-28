@@ -1,0 +1,95 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "A microscopic continuum model for moiré transition metal dichalcogenides"
+authors: "Julian Ingham, Harshitra Mahalingam, Raquel Queiroz"
+date: "2026-11-29"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2611.34937"
+notionUrl: "https://app.notion.com/p/4267dd5567ec81c8a65be2a383318fe2"
+summary: "远端轨道的虚跃迁让莫尔层间耦合随扭角变化，并改变磁响应。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+传统单轨道莫尔模型把远端能带藏进拟合参数；作者从三轨道单层模型出发，显式保留层间跨轨道跃迁。消去远端轨道后，低能层间耦合出现动量依赖项，同一微观参数可以描述不同扭角。磁场响应也留下远端能带的贡献，即使零场低能色散相近也不能忽略。
+
+阅读范围：v1 主文 Eq. 1、11–19、35–36、Fig. 2–4 与 7 图注及相应正文选段；未复现或逐项核对全部附录。
+
+<ReadingPath quick={["Abstract 与 Fig. 3：虚跃迁","Fig. 4：角度可迁移性"]} standard={["Eq. 1：三轨道对称性","Eq. 11–17：有效模型","Fig. 7 与 Eq. 35：磁响应"]} deep={["从 Schur complement 推导下折叠","Eq. 18–19：磁场下非对易动量","读魔角模型与远端轨道附录"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram（概念示意，不是论文 Figure）**
+
+~~~text
+单层三种 C3 轨道
+       ↓ 跨层、跨轨道跃迁
+价带 → 远端轨道 → 价带
+       ↓ 下折叠
+局域势修正 + 动量依赖层间耦合
+       ↓
+角度可迁移的莫尔能带 + 额外轨道磁矩
+~~~
+
+## 核心机制
+
+在 K 点附近，三个 C3 本征轨道通过线性动量项耦合。令 P 是目标低能子空间，Q 是远端轨道子空间，能量依赖的有效哈密顿量可由消元写成：
+
+~~~text
+H_eff(E) = H_PP + H_PQ (E - H_QQ)^(-1) H_QP
+~~~
+
+当远端能级相对低能态有能量间隔 Δ_j，跨层跃迁 t_j 与轨道间速度 v_j 可生成两类修正（论文 Eq. 15–16 的量级关系）：
+
+~~~text
+|δU| ~ |t_j|² / Δ_j
+|δT| ~ |v_j q_θ t_j| / Δ_j
+q_θ ≈ K θ   (小角度，弧度)
+~~~
+
+前者主要不依赖扭角，后者在小角度领先阶随 θ 改变。不要误将单层微观参数固定理解为下折叠后的所有有效参数固定。
+
+磁场下动量算符不对易，因此消元与最小耦合不能简单交换。Eq. 19 的额外磁矩项来自被消去的轨道，而不是仅由单轨道低能色散决定。
+
+<details><summary>自测：为何相同零场能带不保证相同磁响应？</summary><p>有效哈密顿量消去了远端自由度，但它们仍可通过虚跃迁贡献磁矩。需要从含磁场的微观模型一致地得到响应算符。</p></details>
+
+## 关键 Figure
+
+[原论文 HTML（含全部 Figure）](https://arxiv.org/html/2611.34937v1)。
+
+- Fig. 2：比较 AA/AB 堆垛的轨道混合和允许的跃迁通道；不是器件实测。
+- Fig. 3：追踪不同虚跃迁分别生成有效质量、局域势和层间耦合。
+- Fig. 4：两种材料各用同一组参数对照四个扭角的 DFT 价带；注意是每种材料独立参数，不是所有材料通用。
+- Fig. 7：比较 Berry curvature、orbital moment 与弱磁场 Landau fan。Eq. 35 在 3.89 度 tMoTe2 的指定带极值给出单轨道 −0.418 与三轨道 −1.809 μB。不是普适 g-factor，也不是实验测量。
+
+## Authors report
+
+作者报告三轨道模型在多个扭角的 DFT 对照中表现良好，与手征魔角模型存在联系，并预测轨道磁矩、Landau level 斜率和层间电荷转移的改变。
+
+## AI interpretation / caveats
+
+对于莫尔器件，零场拟合与弱场磁响应应当成为相互独立的模型检验。虚跃迁修正提供一个潜在的微观解释，而不是证明所有异常 Landau fan 都来自它。本文是单粒子理论；不能直接推出 FCI 或超导相图。结构弛豫、相互作用、无序与实验实际扭角需要额外检验。
+
+## Historical Reading Chain
+
+<Timeline items={[
+ {year:"2019",title:"FIRST — Wu et al., Topological Insulators in Twisted TMD Homobilayers",why:"两层赝自旋与拓扑莫尔能带基线",url:"https://doi.org/10.1103/PhysRevLett.122.086402"},
+ {year:"2013",title:"Liu et al., Three-band tight-binding model",why:"单层三轨道对称性与色散",url:"https://arxiv.org/abs/1305.6089"},
+ {year:"2021",title:"Devakul et al., Magic in twisted TMD bilayers",why:"魔角与量子几何",url:"https://doi.org/10.1038/s41467-021-27042-9"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分微观参数和有效参数。
+- [ ] 推导二阶消元。
+- [ ] 检查 Fig. 4 的对照范围。
+- [ ] 解释为什么 Eq. 19 中磁矩项不能由单轨道最小耦合恢复。
+- [ ] 区分理论预测和实验结果。
+
+## Sources and attribution
+
+[Ingham et al., arXiv:2611.34937v1](https://arxiv.org/html/2611.34937v1)。原论文图片仅链接，未复制、改编或重绘定量曲线。概念流程为 AI-generated explanatory diagram。
