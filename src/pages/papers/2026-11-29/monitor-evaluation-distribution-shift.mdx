@@ -1,0 +1,83 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Attack Policy Selection can Mislead Monitor Evaluators"
+authors: "Charlie Griffin, Oliver Makins, Asa Cooper Stickland, Alessandro Abate, Yarin Gal, Abby D'Cruz, Xander Davies"
+date: "2026-11-29"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2611.34934"
+notionUrl: "https://app.notion.com/p/4267dd5567ec8191a2c6fce424aa2913"
+summary: "监控器的经验漏报率依赖评测分布，并非部署可靠性的直接证明。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+作者固定监控器和控制评测案例，发现测得的漏报率随评测样本生成分布显著变化。核心问题不是某一次测试得分，而是样本能否代表部署期间真正需要监控的危险行为。即使多组评测都得分良好，也需要独立的外部效度论证。
+
+阅读范围：v1 Sections 1–4 选段、Fig. 2 图注与摘要数字；未复现实验，也未核查全部附录。
+
+<ReadingPath quick={["Abstract：评测结果的敏感性","Section 3：代理分布"]} standard={["Section 1：目标与经验估计量","Fig. 2：条件漏报率","Sections 3.1–3.3：外部效度"]} deep={["研究分布偏移与选择偏差","检查置信区间与样本聚类","Section 4：证据边界"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 评测推断结构，并非论文原图。**
+
+~~~text
+评测样本分布 Q → 固定监控器 → 经验漏报率
+       │
+       │ 需要独立的代表性论证
+       ↓
+部署中的危险行为分布 P → 目标漏报率
+~~~
+
+## 核心机制：条件概率与分布偏移
+
+设 A 表示需要拦截的事件，M 表示监控器发出警报。下面是教学用记号，而非论文逐字公式：
+
+~~~text
+FNR_Q = Pr_Q(M = 0 | A = 1)
+FNR_P = Pr_P(M = 0 | A = 1)
+~~~
+
+当评测分布 Q 不同于部署分布 P，两个条件概率没有必然相等的理由。经验样本对 Q 的置信区间不能自动覆盖 P。即使监控器对 Q 的经验漏报率为零，也不能推出 P 的漏报率为零。
+
+<details><summary>自测：增加相同来源的测试数量能否解决代表性问题？</summary><p>它通常能降低抽样方差，但如果数据生成机制系统性偏离真实部署，增加样本也无法保证消除偏差。</p></details>
+
+## 关键 Figure
+
+[原论文 HTML 与图表](https://arxiv.org/html/2611.34934v1)。
+
+- Fig. 2：阅读右侧的条件漏报率，注意其条件是指定副任务成功，而非全部执行；误差线是分层 bootstrap 区间。
+- Section 2 后续图表：关注固定案例中不同评测分布产生的估计差异，以及条件分母是否相同，不将任一结果视为实际部署事故率。
+- Section 3：检查从经验评测推断部署可靠性需要哪些假设。
+
+## Authors report
+
+在该案例中，作者报告单一评测方法在不同设置下的经验漏报率范围为 0.5%–20.8%。这是评测敏感性的证据，而非对任何实际产品安全性能的估计。论文研究的是监控系统评估问题的一部分。
+
+## AI interpretation / caveats
+
+应把代表性、样本间相关性、置信区间与实际部署约束分开报告。独立机器人安全审核同样需要区分场景分布变化与监控器真实能力变化。论文只研究有限任务和一个目标监控器案例；代理样本并不等于真实危险事件。没有部署事故率证明。
+
+## Historical Reading Chain
+
+<Timeline items={[
+ {year:"2024",title:"FIRST — Greenblatt et al., AI Control",why:"控制协议和独立监控的评测基础",url:"https://proceedings.mlr.press/v235/greenblatt24a.html"},
+ {year:"2017",title:"Geifman & El-Yaniv, Selective Classification",why:"风险与覆盖率的区别",url:"https://arxiv.org/abs/1705.08500"},
+ {year:"2016",title:"Concrete Problems in AI Safety",why:"安全目标、分布偏移及评测问题",url:"https://arxiv.org/abs/1606.06565"}
+]} />
+
+## Reading checklist
+
+- [ ] 写出经验漏报率的条件分母。
+- [ ] 区分评测分布与部署分布。
+- [ ] 区分采样不确定性与系统性偏差。
+- [ ] 解释论文为何不能证明真实部署的漏报率。
+- [ ] 读 AI Control 的监控协议背景。
+
+## Sources and attribution
+
+[Griffin et al., arXiv:2611.34934v1](https://arxiv.org/html/2611.34934v1)。原 Figure 仅链接；未复制图片，未重绘定量曲线。概念流程为 AI-generated explanatory diagram。
