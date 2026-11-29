@@ -1,0 +1,91 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Spin Loop Currents and Bulk-Edge Structure in Correlated Topological States of WSe2/MoTe2 Bilayers"
+authors: "Po-Jui Chen, Kevin P. Lucht, Andreas Gleis, Andrew J. Millis, J. H. Pixley, Daniele Guerci"
+date: "2026-11-30"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2611.34880"
+notionUrl: "https://app.notion.com/p/4267dd5567ec81c1933fed11b01c4d1a"
+summary: "非局域相互作用诱导自旋环流，使拓扑 Kondo 半金属打开间接能隙，并产生依赖边界终止的边缘响应。"
+readingTime: "20–40 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+AB 堆垛 WSe2/MoTe2 莫尔双层中的局域磁矩与巡游载流子可形成拓扑 Kondo 杂化态。作者通过 parton mean-field 研究非局域相互作用，发现自旋环流可以使间接能隙由负转正，从而把拓扑 Kondo 半金属变成绝缘体。两侧 zigzag 边缘的传播速度可以不同。本文为理论模型，不是实验发现。
+
+阅读范围：v1 主文模型、Eq. 9、16、Fig. 6、8、9 及讨论；未复现。
+
+<ReadingPath quick={["Fig. 6：半金属与绝缘体","Fig. 8：边缘谱"]} standard={["Eq. 9：交换平均场","Eq. 16 与 Fig. 6：自旋 Chern 数","Fig. 8–9：边界终止"]} deep={["自洽 parton 近似及约束","直接与间接能隙的差别","边缘速度与材料参数适用性"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 定性概念图，不是原论文 Figure。**
+
+~~~text
+局域磁矩 + 巡游电子
+          ↓ Kondo 杂化
+直接拓扑能隙，但间接能带重叠
+          ↓ 非局域交换平均场
+      自旋依赖的环流
+          ↓ 间接能隙转正
+  拓扑 Kondo 绝缘体
+          ↓ 不同边缘终止
+  不同边缘谱与传播速度
+~~~
+
+## 核心机制与公式
+
+Eq. 9 中的交换通道可概括为 Q = −V2 ⟨χ†χ⟩ 和 Δ = −V1 ⟨c†χ⟩（省略格点与自旋指标）。时间反演条件下两个自旋的键序参量互为复共轭。在固定规范中，虚部对应自旋相关环流；两自旋环流反向并不要求净电荷环流。
+
+~~~text
+Direct gap = min_k [ E_c(k) − E_v(k) ]
+Indirect gap = min_k E_c(k) − max_k E_v(k)
+C_s = (C_up − C_down) / 2
+~~~
+
+正直接能隙可以与负间接能隙共存。后者意味着电子、空穴口袋共存，不能把非零拓扑不变量直接等同于绝缘输运。在所研究的绝缘态，作者得到自旋 Chern 数 1。
+
+<details><summary>自测：直接能隙为正为何仍可能是半金属？</summary><p>导带最低点和价带最高点可能在不同动量。若二者能量重叠，即使各动量处的直接能隙都为正，费米能级仍可穿过电子与空穴口袋。</p></details>
+
+## 关键 Figure
+
+[打开原论文 HTML 与原始 Figure](https://arxiv.org/html/2611.34880v1)。
+
+- Fig. 6：在指定参数下追踪非局域相互作用导致间接能隙从负变正，联系自旋 Hall 响应和拓扑相。
+- Fig. 8：阅读局域态密度中的体态与边缘态。对比两侧 zigzag 边缘，注意不同边界终止。
+- Fig. 9：比较边缘速度随两层 hopping 比值的变化；armchair 边界是重要对照。参数扫描不是实验测量。
+
+## Authors report
+
+作者报告非局域相互作用可稳定具有自旋环流的拓扑 Kondo 绝缘态，并发现 zigzag 边缘速度存在不对称性。armchair 终止下的对照具有不同边缘结构。
+
+## AI interpretation / caveats
+
+- 自旋环流提供改变间接能隙的微观机制，与之前的拓扑阻碍 Kondo 杂化研究互补。
+- 拓扑保护并不要求不同边缘的群速度相等。
+- Parton mean-field 忽略部分涨落；实验是否具有这些环流需要独立证据。
+- 作者讨论中特别指出，此前相关重费米子实验的堆垛判断由 AB 修正为 AA。不要把 AB 模型直接当成该实验的定量解释。
+
+## Historical Reading Chain
+
+<Timeline items={[
+ {year:"2023",title:"FIRST — Zhao et al., gate-tunable heavy fermions",why:"莫尔 Kondo 实验背景",url:"https://doi.org/10.1038/s41586-023-05800-7"},
+ {year:"2010",title:"Dzero et al., Topological Kondo Insulators",why:"Kondo 杂化与能带拓扑",url:"https://doi.org/10.1103/PhysRevLett.104.106408"},
+ {year:"2026",title:"Han et al., topological Kondo insulator",why:"相关实验现象及材料对照",url:"https://doi.org/10.1038/s41567-026-03170-1"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分直接与间接能隙。
+- [ ] 解释交换键序参量与自旋环流。
+- [ ] 理解自旋 Chern 数的定义及自旋守恒假设。
+- [ ] 对照 zigzag 和 armchair 边缘。
+- [ ] 区分 AB 理论模型与实际材料堆垛。
+
+## Sources and attribution
+
+[Chen et al., arXiv:2611.34880v1](https://arxiv.org/html/2611.34880v1)。原 Figure 仅外链，未复制、修改或重绘定量数据。机制流程为 AI-generated explanatory diagram。
