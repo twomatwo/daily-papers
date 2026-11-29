@@ -1,0 +1,95 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Memory Is Not Ground Truth: Revising Navigation Authority under Unreliable VLM Evidence for Persistent Semantic Navigation"
+authors: "Sumukh Shrote, Shenbagaraj Kannapiran, Eric Eaton, Camillo Jose Taylor"
+date: "2026-11-30"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2611.34915"
+notionUrl: "https://app.notion.com/p/4267dd5567ec81b4a4bcc8d690f499b2"
+summary: "连续漏检并非独立证据；通过可逆的导航权限更新，保留历史记忆但停止依赖不可靠目标。"
+readingTime: "20–35 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+持久语义地图中的对象可能移动，而 VLM 也可能持续漏检仍然存在的物体。作者提出把历史记忆与导航权限分离：负证据触发权限撤销，而不是直接判定物体不存在。三个匹配的实际决策情境中，基线三次重访旧锚点，所提策略没有重访。样本很小，不能视为长期自主导航成功率。
+
+阅读范围：v1 主文状态规则、E1–E4、Fig. 3、Table I、实验限制；未复现。
+
+<ReadingPath quick={["Fig. 3：重复漏检","Table I：导航权限状态"]} standard={["E1–E2：检测错误与重复相关性","E3：存在与移除的混淆","E4：匹配决策比较"]} deep={["负证据分组与空间阈值","正证据重新验证","长时记忆的外部效度"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 定性概念图，不是原论文 Figure。**
+
+~~~text
+持久记忆（历史对象位置）
+            ↓
+当前观测 → 证据分组 → 导航权限状态
+                       ↓
+           VERIFIED_ACTIVE → SUSPECT
+                                  ↓
+                         DORMANT_UNTRUSTED
+                       ↓
+        正证据严格复核 → 可恢复权限
+~~~
+
+历史记忆仍可保留；权限状态不是对物体是否真实存在的二元判决。
+
+## 核心机制与公式
+
+设 g 为符合作者几何分组条件的负证据组数。简化的状态规则如下：
+
+~~~text
+g = 0 : VERIFIED_ACTIVE
+g = 1 : SUSPECT
+g ≥ 2 : DORMANT_UNTRUSTED
+~~~
+
+第一次负证据组就撤销直接依赖该对象锚点的导航权限；第二组记录进一步的不支持。SUSPECT 与 DORMANT_UNTRUSTED 都不作为直接导航目标。正证据需要重新验证，不能把旧图像作为任务完成证据。
+
+作者使用位置与视角差别对观测分组：局部重复观测的阈值为 0.15 m 与 7.5°；区分不同证据组使用 0.50 m 或 20° 的条件。它们是工程阈值，不是统计独立性的证明。
+
+<details><summary>自测：连续六次漏检是否足以证明对象已被移除？</summary><p>不一定。E3 中三个椅子锚点在对象存在与移除时都产生六次漏检。权限可因负证据撤销，但不能据此直接认定物体不存在。</p></details>
+
+## 关键 Figure / Table
+
+[打开原论文 HTML 与原始 Figure](https://arxiv.org/html/2611.34915v1)。
+
+- Fig. 3 / E1–E2：检查漏检及相邻重复观测中的相关错误；63 张人工判断可见的图像中有 21 张漏检，40 对相邻观测中 36 对结果相同。
+- Table I：理解三类导航权限状态和证据更新规则。
+- E3：对象存在与移除可能产生完全相同的漏检序列。
+- E4：三个匹配的决策情境；基线重访旧锚点 3/3，所提策略 0/3。不是独立自主导航回合的总体成功率。
+
+## Authors report
+
+作者强调 persistent semantic memory 不是 ground truth，重复失败不自动构成独立证据。权限撤销与事实删除应分离。
+
+## AI interpretation / caveats
+
+- 对个人 Agent memory，可以分别管理事实可信度、证据来源和操作权限；遇到冲突时保留历史记录并要求新的核实。
+- 几何分组是实用启发式，并不能保证观测独立。
+- 单一室内空间与少量对象限制了泛化；长距离运动存在人工遥控。未证明完整长期自主任务成功率，也没有独立验证休眠记忆的普遍重新激活效果。
+
+## Historical Reading Chain
+
+<Timeline items={[
+ {year:"2024",title:"FIRST — DynaMem",why:"动态环境中的持久空间语义记忆",url:"https://arxiv.org/abs/2411.04999"},
+ {year:"2022",title:"Visual Language Maps for Robot Navigation",why:"语言与空间地图的关联",url:"https://arxiv.org/abs/2210.05714"},
+ {year:"2024",title:"ReMEmbR",why:"长时机器人记忆与检索",url:"https://arxiv.org/abs/2409.13682"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分对象存在性与导航权限。
+- [ ] 解释相邻漏检为何不能视为独立样本。
+- [ ] 从 Table I 推导首次负证据后的行为。
+- [ ] 对比 E3 和 E4 的不同实验目标。
+- [ ] 说明为何 0/3 不是安全保证。
+
+## Sources and attribution
+
+[Shrote et al., arXiv:2611.34915v1](https://arxiv.org/html/2611.34915v1)。原 Figure 仅外链，未复制、修改或重绘。流程图为 AI-generated explanatory diagram。
