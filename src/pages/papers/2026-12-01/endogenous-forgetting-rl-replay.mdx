@@ -1,0 +1,118 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Endogenous Forgetting in RL Post-Training"
+authors: "Jingyan Shen, Stephanie Milani, Akshay Krishnamurthy, Jordan T. Ash"
+date: "2026-12-01"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2611.35529"
+notionUrl: "https://app.notion.com/p/4287dd5567ec818fb329e9293c39dff1"
+summary: "策略自身改变训练样本分布，导致已学会的能力遗忘；历史成功轨迹的监督回放可以缓解这一问题。"
+readingTime: "20–35 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+即使任务与 prompt 分布不变，在线 RL 也会产生不断变化的有效数据分布。作者使用同一组成功轨迹做顺序与打乱 SFT 对照，发现时间顺序导致更多遗忘；将历史成功轨迹的监督回放加入在线 RL，可改善多项推理评测的覆盖率。
+
+阅读范围：v1 Sections 3–4、Tables 1–2、Fig. 2–3 图注、局限及指标定义；未独立复现或穷尽附录。
+
+<ReadingPath quick={["Fig. 2：逐题学习波动", "Table 2：Replay 对照"]} standard={["Sec. 3：顺序/打乱对照", "Sec. 4.1：回放目标", "Tables 1–2：收益与代价"]} deep={["Appendix F：指标估计与算法", "Sec. 4.5：KL 与历史 baseline", "跨任务及 buffer 机制验证"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 非原论文 Figure。**
+
+~~~text
+固定 prompt 分布 → 当前策略采样
+                       ↓
+               组内奖励有差异？
+                /             \
+           否：无组优势     是：更新策略
+                                  ↓
+                         改变后续采样分布
+                                  ↑
+ 历史已验证成功轨迹 → 监督回放 ───┘
+~~~
+
+## 核心机制与公式
+
+在二元奖励的组相对优化中，全对或全错的组不提供组内相对优势。因而有效训练分布不是固定 prompt 分布，而随策略改变。
+
+设 m(q,t) 是每题真实 pass@1，m*(q,t) 是迄今最高值，则：
+
+~~~text
+Attained gain = E_q[m*(q,t) − m(q,0)]
+Unrecovered loss = E_q[m*(q,t) − m(q,t)]
+Net gain = Attained gain − Unrecovered loss
+~~~
+
+这个恒等式把净进步和仍未恢复的遗忘分开。模型可能不断发现新能力，同时逐步丢失原有能力。
+
+在线方法为当前 RL 目标增加历史成功轨迹的 token-normalized log likelihood：
+
+~~~text
+J_total = J_RL + λ J_replay
+J_replay = E_history[(1/L) Σ log πθ(token | prefix)]
+~~~
+
+作者实验使用 λ=0.1，优先回放当前成功率较低的题。这个项是监督学习，而不是对旧样本直接估计 off-policy policy gradient。
+
+## Key figures and tables
+
+[原论文 HTML](https://arxiv.org/html/2611.35529v1)
+
+- Fig. 2：逐题总变差分布；顺序 SFT 有更长尾部，打乱减少学习与遗忘反复波动。
+- Fig. 3：当前批和旧批的训练 loss 对比；旧轨迹 loss 回升是遗忘的另一证据。
+- Table 1：同数据、同初始化和超参，仅改变训练顺序。Llama3.2-3B-Instruct coding 未恢复损失从 12.4 降至 4.3 个百分点。
+- Table 2：在线 RL 与成功轨迹回放。Qwen3-8B-Base Math 对照如下。
+
+| 指标 | 标准 RL | RL + replay |
+| --- | ---: | ---: |
+| Pass@1 | 34.4% | 41.3% |
+| Pass@64 | 68.8% | 75.5% |
+| Unrecovered loss | 17.5pp | 4.5pp |
+
+作者报告数值，不是重新绘制原 Figure。并非所有指标均改善：Cryptarithm 的未恢复损失从 0.2 增至 1.7pp；一项 Coding 设置的 pass@1 下降 0.9pp。
+
+## Authors report
+
+顺序 SFT 在六种设置中产生更高的 attained gain，同时产生更大的未恢复损失。在线 replay 在所测试的各组提高 pass@64，但不保证每项指标均提高。
+
+## AI interpretation
+
+相比只观察总体 reward，保存每题随 checkpoint 的成功率轨迹更适合识别训练不稳定性。可将该方法与近期 RL Recovery 研究对照：前者维持在线学习的能力，后者研究从保存的轨迹恢复教师策略。一个小型实验可固定训练数据和计算预算，比较 replay、shuffle 和标准 GRPO，并保存多个 checkpoint 的逐题表现。
+
+## Caveats
+
+有限采样下估计历史峰值有统计偏差；任务覆盖与能力不是同义词。监督回放还依赖成功标签的可靠性、数据容量和分布设计。未证明安全对齐能力或任意大型模型同样受益。打乱全程轨迹的对照需要未来数据，不能作为真实在线算法。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year:"2019",title:"FIRST — Rolnick et al., Experience Replay for Continual Learning",why:"历史样本缓解持续学习遗忘。",url:"https://arxiv.org/abs/1811.11682"},
+  {year:"2024",title:"DeepSeekMath / GRPO",why:"组内相对优势及 RLVR 背景。",url:"https://arxiv.org/abs/2402.03300"},
+  {year:"2015",title:"Prioritized Experience Replay",why:"历史样本的选择权重。",url:"https://arxiv.org/abs/1511.05952"},
+  {year:"2026",title:"Reinforcement Learning Can Be Recovered From Its Own Rollouts",why:"用 RL rollout 进行事后策略恢复的互补问题。",url:"https://arxiv.org/abs/2611.33102"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分固定 prompt 分布与有效训练分布。
+- [ ] 推导 attained gain 减 unrecovered loss 的恒等式。
+- [ ] 理解为何 shuffle 是对照而非在线方案。
+- [ ] 区分 replay SFT 与 off-policy RL。
+- [ ] 检查 Table 2 的反例与 Appendix F 的估计误差。
+
+## 自测
+
+<details>
+<summary>总准确率上升，是否意味着已经学会的每道题都没有退步？</summary>
+不意味着。新获得的能力可能抵消仍未恢复的损失；需要跟踪逐题历史峰值与当前表现。
+</details>
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2611.35529v1), Shen et al. 2026-11-26 提交，11-30 新列表。arXiv perpetual non-exclusive license；Figure 仅原文外链。概念流程图为 AI-generated explanatory diagram，不复制或重绘论文定量曲线。
