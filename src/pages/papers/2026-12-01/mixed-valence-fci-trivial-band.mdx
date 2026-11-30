@@ -1,0 +1,100 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Mixed-valence fractional Chern insulators and fractionalized Fermi liquid in a topologically trivial band"
+authors: "Boran Zhou, Ya-Hui Zhang"
+date: "2026-12-01"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2611.37958"
+notionUrl: "https://app.notion.com/p/4287dd5567ec816fb4f8eadd92084e74"
+summary: "平庸单粒子带中的相互作用可产生分数 Hall 拓扑，并支持两个 FCI 间的临界 Dirac 模式。"
+readingTime: "20–35 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+单粒子 Chern 数为零并不排除相互作用驱动的多体拓扑。作者在特定三轨道投影模型的三分之一填充处构造精确 FCI 零模，随后用 ED 和 iDMRG 找到相反符号 Hall 响应的两种 FCI 之间的转变。临界低能自由度与掺杂后的小费米面提供了理解分数化金属的新途径。
+
+阅读范围：v1 主文、Eq. 1–10、Fig. 1–3 图注及有关讨论；未独立复现或穷尽 End Matter。
+
+<ReadingPath quick={["Fig. 1：轨道与平带", "Fig. 2：多体拓扑转变"]} standard={["Eq. 1–6：投影与零模", "Fig. 2：Chern 数和通量插入", "Fig. 3：谱函数与小口袋"]} deep={["End Matter：多体 Chern 数证明", "有限尺寸、关联长度与谱权重"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念示意，非原论文 Figure。**
+
+~~~text
+两个 C=1 LLL 轨道 + 一个平庸轨道
+                 ↓ 杂化
+     C=0 活跃带（ν=1/3）
+                 ↓ 投影 V1 排斥
+   混合价态 FCI（Hall −2/3 e²/h）
+                 ↓ 增加 Δ
+   临界 Dirac 模式 + 拓扑序背景
+                 ↓
+          FCI（Hall +1/3 e²/h）
+
+临界附近改变填充 → 小费米面 FL*
+~~~
+
+## 核心机制
+
+Eq. 1–2 的中间平带波函数：
+
+~~~text
+|c(k)> = [γ |c₂(k)> − V(k) |f(k)>] / E(k)
+E(k) = sqrt(γ² + |V(k)|²)
+~~~
+
+在 Γ 点 V=0，所以活跃带完全为平庸 c₂ 轨道。远离 Γ 的波函数可主要具有 f 轨道成分。单粒子 Berry 曲率的积分仍为零。相互作用只施加在 f 分量，因此投影后的四费米顶角携带四个 v 因子（Eq. 5）。Δ 项给活跃带带来 Δ|u|² 色散。
+
+作者通过正半定 V1 parent Hamiltonian 的 Laughlin 零模以及非幺正权重变换构造 Eq. 6。注意 Γ 点 v=0 的奇异性，不能在整个空间简单使用 D 的逆。其激子解释将 f 背景的 Laughlin 响应与具有 p−ip 结构的混合价态关联起来。
+
+## Key figures
+
+- [Fig. 1（原文）](https://arxiv.org/html/2611.37958v1#S0.F1)：阅读轨道权重、曲率和 12 粒子 torus 低能谱；区分单粒子 Chern 数与多体简并。
+- [Fig. 2（原文）](https://arxiv.org/html/2611.37958v1#S0.F2)：三态平均 Chern 数、能隙、试探态 overlap 与通量插入。代表性参数 s²=0.05 下临界 Δ/V1 约 0.396；不是普适临界值。
+- [Fig. 3（原文）](https://arxiv.org/html/2611.37958v1#S0.F3)：比较电子谱与 trion 谱，圆柱有限纠缠标度给出约 1 的中心荷，掺杂产生小口袋。仅看电子谱可能遗漏复合自由度。
+
+若 HTML 锚点不工作，使用 [主文](https://arxiv.org/html/2611.37958v1) 按 Figure 编号定位。
+
+## Authors report
+
+在指定模型的平带极限获得精确零能基态。三态平均 Chern 数随 Δ 由 −2/3 变为 +1/3。作者以物理电子和 dark fermion 组成的 Dirac spinor 描述临界点，并给出数值谱函数支持；掺杂附近出现 FL* 证据。
+
+## AI interpretation
+
+最有价值的控制变量是把单粒子拓扑、轨道组成和投影相互作用分开。C=0 不是多体 Hall 响应为零的充分条件。对于真实莫尔系统，除了计算 parent band 的 Chern 数，还应检查 form factor、轨道选择性相互作用和多体谱。
+
+## Caveats
+
+精确零模不等于任意模型中的严格热力学正能隙。有限 torus、圆柱及有效场论并不构成真实材料实验。临界谱和 FL* 结论应与系统宽度、掺杂范围和谱权重一起判断。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year:"2015",title:"FIRST — Simon, Harper & Read: Fractional Chern insulators in bands with zero Berry curvature",why:"单粒子拓扑与相互作用诱导多体拓扑的直接背景。",url:"https://doi.org/10.1103/PhysRevB.92.195104"},
+  {year:"2000",title:"Read & Green: Paired states of fermions in two dimensions",why:"弱/强配对与拓扑转变。",url:"https://doi.org/10.1103/PhysRevB.61.10267"},
+  {year:"2003",title:"Senthil, Sachdev & Vojta: Fractionalized Fermi liquids",why:"小费米面与拓扑序背景。",url:"https://doi.org/10.1103/PhysRevLett.90.216403"}
+]} />
+
+## Reading checklist
+
+- [ ] 能解释为何活跃带 C=0 与分数 Hall 响应不矛盾。
+- [ ] 能写出投影相互作用的轨道权重。
+- [ ] 区分精确零模、有限尺寸能隙与热力学极限。
+- [ ] 理解电子谱和复合 fermion 谱的互补性。
+- [ ] 阅读 FIRST 前作。
+
+## 自测
+
+<details>
+<summary>为什么只测电子谱不一定能观察到完整的临界 Dirac 锥？</summary>
+另一分量是复合 dark fermion，在 Γ 附近与物理电子正交；需查看相应复合算符谱和交叉关联。
+</details>
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2611.37958v1), Zhou and Zhang. 2026-11-27 提交，11-30 新列表。arXiv perpetual non-exclusive license；所有 Figure 仅链接，不复制。机制图为 AI-generated explanatory diagram，无定量数据重绘。
