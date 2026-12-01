@@ -1,0 +1,99 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Flower Orbitals in Graphene: A Heavy-Fermion Lattice from a Gate-Defined Potential"
+authors: "Gerrit Niederhoff, Benjamin Kilchmann, Titus Neupert"
+date: "2026-12-02"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2611.35083"
+notionUrl: "https://app.notion.com/p/4287dd5567ec8125b6b7fb7dc998c7e1"
+summary: "人工周期势在单层石墨烯产生局域窄带与巡游 Dirac 态，轨道角动量决定相互作用诱导拓扑杂化。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+无需扭转，周期静电势可把石墨烯中的准束缚态排成窄带，同时保留巡游 Dirac 电子。作者用零温投影 Hartree-Fock 比较不同角动量的轨道：低角动量下出现相互作用诱导的拓扑杂化，高角动量下逼近局域占据守恒的 Falicov-Kimball 极限。阅读范围：v1 主文 Eq. 2–6、Fig. 1–2 图注及讨论，未复现。
+
+<ReadingPath quick={["Fig. 1：人工超晶格与准束缚态", "Fig. 2：两种角动量极限"]} standard={["Eq. 2–3：半经典量子化与周期势", "Eq. 4–6：投影密度与相互作用", "Fig. 2：拓扑与 form factor"]} deep={["Appendix A：反射相位", "Appendix B：离散 Chern 数", "检验 HF 投影与屏蔽尺度"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 定性概念图，不是原论文 Figure。**
+
+~~~text
+图案化介质 + 双栅
+       ↓ 周期静电势
+单个量子点准束缚态 → flower 窄带
+       + 巡游 Dirac 色散
+       ↓ 投影 Coulomb 相互作用
+  小 |m|             大 |m|
+拓扑杂化开隙       近似局域占据守恒
+~~~
+
+## 核心机制
+
+Bohr–Sommerfeld 条件（Eq. 2）：往返径向相位与反射相位之和等于 2πn。作者的三角周期势（Eq. 3）为
+
+~~~text
+V(r) = 2 V_SL Σ_j cos(q_j · r)
+V_SL = −0.11 eV；周期约 33.9 nm（示例）
+~~~
+
+相邻准束缚态形成窄带，角动量差抑制与 Dirac 态的裸杂化，却并非严格禁止所有交叉处的耦合。
+
+Eq. 5 给出一种局域极限：
+
+~~~text
+λ(k,q;τ,τ') = δ(τ,τ') F_τ(q)
+~~~
+
+当 form factor 与 k 无关、跨 d/f 带 form factor 消失且 f 色散可忽略，投影密度可用局域 f 占据表达，有效模型近似满足每格点 f 粒子数守恒。
+
+## Key figures
+
+- [Fig. 1（原文）](https://arxiv.org/html/2611.35083v1)：从栅极结构、单势阱径向态到周期势能带；注意九瓣是两个角动量分量的相干叠加，不是每个本征态都具有九瓣密度。
+- [Fig. 2(a,b)（原文）](https://arxiv.org/html/2611.35083v1)：比较裸能带与 HF；m=±5/2 时中心两带 C=-4、-2；m=±9/2 时仍近似不杂化。
+- [Fig. 2(c)（原文）](https://arxiv.org/html/2611.35083v1)：检查 form factor 随 k 的变化及屏蔽相互作用的 q 权重，不要把小 q 近似推广到所有动量。
+
+## Authors report
+
+作者在指定模型、半填充平带流形及零温平均场下发现轨道角动量铁磁性与两类杂化极限。小 m 的 Chern 数由旋转本征值约束模 6，并用离散 Berry 曲率计算确定整数值。
+
+## AI interpretation
+
+这提供了一种与莫尔材料不同的设计途径：周期、势深与载流子密度可分别调节；局域和巡游态来自同一石墨烯电子系统。可考虑实验比较输运与谱学，以及无序和温度对杂化的影响。
+
+## Caveats
+
+准束缚态有有限寿命。投影 HF 不能证明真实多体 Kondo screening、重费米子质量或相干温标；轨道 Chern 数也不自动保证任意填充下量子 Hall 电导。没有新器件实验。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2022",title:"FIRST — Song & Bernevig: MATBG as a Topological Heavy Fermion Problem",why:"局域与巡游自由度的拓扑重费米子描述。",url:"https://doi.org/10.1103/PhysRevLett.129.047601"},
+{year:"2018",title:"Forsythe et al.: Patterned dielectric superlattices",why:"直接实验平台。",url:"https://doi.org/10.1038/s41565-018-0138-7"},
+{year:"2010",title:"Dzero et al.: Topological Kondo Insulators",why:"杂化拓扑背景。",url:"https://doi.org/10.1103/PhysRevLett.104.106408"},
+{year:"2012",title:"Fang et al.: Point-group topological invariants",why:"旋转本征值与 Chern 数。",url:"https://doi.org/10.1103/PhysRevB.86.115112"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分准束缚态与真正束缚态。
+- [ ] 解释小 m 和大 m 的物理差异。
+- [ ] 从 Eq. 5 推出局域密度结构。
+- [ ] 区分 HF 杂化与动力学 Kondo 证据。
+- [ ] 阅读 FIRST 前作。
+
+## 自测
+
+<details>
+<summary>为什么大角动量极限可近似保留局域占据？</summary>
+不仅需要窄带，还需要投影密度的 form factor 不依赖 k 且跨带矩阵元可忽略。这样相互作用主要由局域占据构成。
+</details>
+
+## Sources and attribution
+
+[Niederhoff et al., arXiv v1](https://arxiv.org/html/2611.35083v1)；原文标明 CC BY 4.0。本导读仅链接原图，不复制或改绘定量图；示意图为 AI-generated explanatory diagram。前作部分依据原文参考文献与已核实题录，未逐篇全文阅读。
