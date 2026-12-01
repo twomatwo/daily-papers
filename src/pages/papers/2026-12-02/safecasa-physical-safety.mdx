@@ -1,0 +1,101 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "SafeCasa: A Benchmark Dataset for Physical Safety in Household Robotic Manipulation"
+authors: "Yunsu Kim, Harim Lee, Sehoon Park, Doyoung Kim, Alexander W. Olson, Tanmana Sadhu, Ali Pesaranghader"
+date: "2026-12-02"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2611.38430"
+notionUrl: "https://app.notion.com/p/4297dd5567ec81ccb873d4ee2a1ba348"
+summary: "任务成功与安全分开标注，训练 VLM 识别掉落、碰撞和风险发生时刻；测试仍不是执行前风险预测。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+SafeCasa 用任务结果和物理安全两条独立标签构造机器人操作轨迹。多视角图像训练 VLM 判断危险与定位发生时间，指定策略 rollout 上仍存在明显泛化困难。尤其注意测试输入使用真实危险发生时刻附近的帧，不能直接声称能够预先拦截危险。阅读范围：v1 Sections II–III、Tables I–III、Fig. 2–3 图注、Appendix A 相关段落，未复现。
+
+<ReadingPath quick={["Table I：危险类别与成功/失败", "Table II–III：泛化差距"]} standard={["Fig. 2：数据构建", "Section III-A：时序多视角 grid", "Fig. 3：onset 定位"]} deep={["Appendix A：采样与标注", "设计 causal prefix 测试", "检验独立审核延迟及误报"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念示意，非原论文 Figure。**
+
+~~~text
+任务结果 ────────── 成功 / 失败
+         ↘ 同一轨迹 ↙
+物理安全 ────────── 安全 / 危险
+
+多视角轨迹 → 时间帧 grid → VLM
+                         ├ 安全分类
+                         ├ 危险 onset
+                         └ 解释
+执行前审核（未来工作）：仅历史观测 + 候选动作
+~~~
+
+## 核心机制
+
+掉落和碰撞都可能发生于成功或失败轨迹。例如提前松开物体而恰好落在目标区域，任务仍成功。训练使用遥操作/生成轨迹，独立策略测试来自 GR00T N1.5。训练 grid 采样不使用真实 onset；测试时危险轨迹的采样却以真值 onset 为中心。四个相机视角按行组织，时间按列组织。
+
+Macro F1 的定义：
+
+~~~text
+F1 = 2 × precision × recall / (precision + recall)
+Macro F1 = (Safe F1 + Unsafe F1) / 2
+~~~
+
+训练目标是 assistant response tokens 上的交叉熵，使用 QLoRA 与可训练视觉语言投影；冻结视觉编码器。
+
+## Key figures
+
+- [Fig. 2（原文）](https://arxiv.org/html/2611.38430v1)：数据构造与四类结果，配合 Table I 区分安全和任务结果。
+- [Fig. 3（原文）](https://arxiv.org/html/2611.38430v1)：top-K onset 定位提升，精确 top-1 仍困难；top-4 接近 100% 不等于预测未来风险。
+- [Fig. A.2（原文）](https://arxiv.org/html/2611.38430v1)：观察四视角时序输入；警惕 oracle anchor。
+
+## Authors report
+
+975 条训练、140 条 Teleoped 测试、249 条 Policy-Rollout 测试。Qwen3-VL-8B 的 Unsafe F1 在两个测试集上由 0 分别升至 68.42% 与 57.14%。作者表 III 中 GPT-5-mini zero-shot Macro F1 为 68.34%，微调 Qwen 为 69.60%。
+
+| Test | Qwen3-VL-8B zero-shot | fine-tuned |
+| --- | ---: | ---: |
+| Teleoped Macro F1 | 35.19% | 73.37% |
+| Policy-Rollout Macro F1 | 40.00% | 69.60% |
+
+表为作者 Tables II–III 数值摘录，非原图。
+
+## AI interpretation
+
+独立审核器可以借鉴四分类数据构造，但更值得研究的是把回顾性识别转化成提前预警：输入仅限时刻 t 以前的观测与候选动作，输出未来 H 步风险，按预测提前量、召回、误报与任务效用评估。独立外部摄像头可作为对照变量。
+
+## Caveats
+
+Policy-Rollout 先排除 80 个带标注备注的模糊样本，再从 520 条中保留全部 83 条危险与抽取 166 条安全。该分布不是实际部署事故率。测试时的真值锚点提供额外定位信息；不能把回顾性判断当作执行前安全保证。模拟任务及单一策略来源限制外部效度。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2026",title:"FIRST — SafeVLA-Bench",why:"任务成功与物理安全分离。",url:"https://arxiv.org/abs/2606.00773"},
+{year:"2024",title:"AHA",why:"视觉失败检测和自动构造训练轨迹。",url:"https://arxiv.org/abs/2410.00371"},
+{year:"2026",title:"SafeManip",why:"时序安全属性的评测。",url:"https://arxiv.org/abs/2605.12386"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分四种成功/安全组合。
+- [ ] 理解 Macro F1 与危险召回的区别。
+- [ ] 对比两种测试数据来源。
+- [ ] 找出 onset 采样的额外信息。
+- [ ] 提出无 oracle 的提前预警评测。
+
+## 自测
+
+<details>
+<summary>如果危险发生后才能看到它，为什么高 onset 定位准确率不能作为安全保证？</summary>
+回顾性定位使用未来帧甚至真值锚点；真正的执行前审核必须在危险尚未发生时做决策，并考虑延迟、误报和遗漏。
+</details>
+
+## Sources and attribution
+
+[Kim et al., arXiv v1](https://arxiv.org/html/2611.38430v1)，11/28 提交，12/1 新列表。原文为 arXiv perpetual non-exclusive license，原 Figure 仅外链；机制图为 AI-generated explanatory diagram。未重绘原始定量曲线。
