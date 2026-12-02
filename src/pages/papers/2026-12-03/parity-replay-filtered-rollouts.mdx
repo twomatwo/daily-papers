@@ -1,0 +1,111 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Parity Replay: Recovering Unfiltered Rollouts from Filtered LLM Self-Training Logs"
+authors: "Bo Li, Jiyu Wei, Zhanjie Zhang"
+date: "2026-12-03"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2612.00739"
+notionUrl: "https://app.notion.com/p/42a7dd5567ec81229d36c6de3e3f6b0d"
+summary: "用奇偶性条件从混合奖励过滤的 RL 日志恢复近似无过滤采样，避免幸存者偏差。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+GRPO 常丢弃组内奖励完全相同的 rollout，但保存下来的数据不再代表原始模型。作者提出 Parity Replay：随机将保留组分半，要求舍弃半组含奇数个正确答案，从而返回近似新鲜独立采样的另一半。它修正统计偏差，但尚不证明提高后训练准确率。阅读范围：v1 Sections 3–6、Theorem 1、Fig. 1、Tables 2/5/8 及 limitations；未复现。
+
+<ReadingPath quick={["Fig. 1：选择偏差与可恢复比例", "Table 2：数学档案"]} standard={["Section 3：条件分布", "Algorithm 1 和 Theorem 1", "Table 8：更强 verifier 下的 pass@8"]} deep={["Appendix A：Krawtchouk 系数", "Corollary 2：允许弃权时的精确恢复", "Tables 5–6：统计保真与梯度差异"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念示意，非原图。**
+
+~~~text
+固定 prompt / checkpoint → G 个 iid 回答
+              ↓
+         混合奖励过滤
+              ↓
+          存储组（有偏）
+              ↓ 随机等分
+     返回候选 A     舍弃候选 B
+              ← B 正确数为奇数才接受
+              ↓
+      A 近似新鲜采样分布
+~~~
+
+## Core mechanism
+
+设每条回复独立正确的概率为 p，组中正确数 K 服从 Binomial(G,p)。过滤事件为 E: 0 < K < G。保留概率为：
+
+~~~text
+P(E) = 1 - p^G - (1-p)^G
+P(K=k | E) = BinomialPMF(k; G,p) / P(E), 1 ≤ k ≤ G-1
+~~~
+
+因此困难题的留存组几乎必然含稀有正确答案。若先对未过滤数据独立分半，再仅以舍弃半的奇数正确数为接受条件，返回半仍为独立 fresh 样本。因为半组长度为偶数，该条件保证整个组是混合组。
+
+已过滤档案无法直接重现先验分组过程；实际算法的误差由各正确数下的接受概率变化控制。对于 G 是 4 的倍数，Theorem 1 给出：
+
+~~~text
+a = (1 - 1/(G-1))/2
+b = (1 + 1/(G-1))/2
+TV ≤ (sqrt(b) - sqrt(a)) / (sqrt(b) + sqrt(a))
+   ≈ 1/(2G)
+~~~
+
+G=16 上界 3.34%。半组最大比例指渐近 minimax 结论，不是每一固定 G 都无法返回更多且有任何精度。Corollary 2 允许额外随机弃权，使固定已表示 prompt 上的条件输出精确，G=16 的保证释放率至少 87.5%。
+
+## Key figures
+
+- [Fig. 1（原文）](https://arxiv.org/html/2612.00739v1)：左图比较困难题的 8 次采样成功事件，右图比较半组上界与四分之三组下界。
+- [Table 2（原文）](https://arxiv.org/html/2612.00739v1)：数学档案的正确数分布 TV；注意与零梯度组概率的有符号偏差不是同一指标。
+- [Table 8（原文）](https://arxiv.org/html/2612.00739v1)：以弱测试过滤代码，在更强测试上估计 pass@8；聚合偏差降低不等于单组绝对误差降低。
+
+## Authors report
+
+| 指标 | Qwen | DeepScaleR |
+| --- | ---: | ---: |
+| Uniform 零梯度率偏差 (pp) | -5.50 | -10.68 |
+| Parity Replay 零梯度率偏差 (pp) | +0.29 | +0.43 |
+| Uniform count TV (%) | 5.50 | 10.68 |
+| Parity Replay count TV (%) | 0.60 | 0.72 |
+
+作者 Table 2 及对应正文数值，非复制原图。全网络单步实验的预注册比较未通过，不能宣称多轮训练更好。
+
+## AI interpretation
+
+最值得学习的是实验记录本身可能带来选择偏差。研究模型努力、能力遗忘或长程任务完成度时，应保留未过滤的采样计数、失败记录、prompt 和 checkpoint、筛选条件。Parity Replay 可用于已经过滤的旧档案的诊断，但若原始数据可保存，优先保存原始分布。
+
+## Caveats
+
+需要固定 prompt/checkpoint、iid 样本、二元奖励和指定混合组过滤。不会恢复从未保留的 prompt，也不能凭空恢复删除的记录。聚合偏差修正与个别 prompt 的估计方差、策略训练效用是不同问题；论文没有验证多轮训练收益。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year: "2025", title: "FIRST — DAPO", why: "动态采样及混合奖励过滤的训练背景", url: "https://arxiv.org/abs/2503.14476"},
+  {year: "2024", title: "DeepSeekMath", why: "GRPO 和二元组内优势", url: "https://arxiv.org/abs/2402.03300"},
+  {year: "2021", title: "Evaluating Large Language Models Trained on Code", why: "pass@k 的原始评测背景", url: "https://arxiv.org/abs/2107.03374"}
+]} />
+
+## Reading checklist
+
+- [ ] 推导过滤事件概率。
+- [ ] 解释为何舍弃半的奇偶条件不会影响未过滤返回半。
+- [ ] 区分 TV、零梯度率和 pass@8。
+- [ ] 识别固定组与全 prompt 分布之间的区别。
+- [ ] 检查 Table 5 的负结果。
+
+## 自测
+
+<details>
+<summary>如果存储的 16 条回复中仅一条正确，Parity Replay 会返回它吗？</summary>
+<p>不会。要使舍弃半含奇数个正确回答，只能将唯一的正确回复放进舍弃半；返回半全错。这与困难题的新鲜采样分布更加一致。</p>
+</details>
+
+## Sources and attribution
+
+[arXiv v1 主文与附录](https://arxiv.org/html/2612.00739v1)，Bo Li、Jiyu Wei、Zhanjie Zhang，CC BY 4.0。未复制原图；概念流程是 AI-generated explanatory diagram。数值注明来源表格。
