@@ -1,0 +1,116 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Noise-Space Safety Corrector for Vision-Language-Action Models"
+authors: "Dohyun Kim, Kyungyoon Jung, Hyeongyu Kang, Taeyoung Yun, Jaewoo Lee, Jeongmin Park, Kyuil Sim, Woocheol Shin, Jinkyoo Park"
+date: "2026-12-04"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.03665"
+notionUrl: "https://app.notion.com/p/42b7dd5567ec81e396c6ccfd62a1ac88"
+summary: "冻结 VLA 后在初始噪声空间优化安全约束，再生成动作块；安全保证取决于风险函数与求解条件。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+直接改动作可能使生成策略原本连贯的动作块失去结构。作者提出 NSC：固定 VLA 权重，调整生成动作的初始噪声，在噪声空间求安全约束，再重新生成整段动作。作者在 VLA-Arena、SafeDetour 与实机任务中报告改善。阅读范围：v1 Eq. 7–10、Prop. 4.1、Fig. 2/5、Tables 2–4；未独立复现。
+
+<ReadingPath quick={["Fig. 2：噪声空间与动作空间纠正", "Table 2：VLA-Arena"]} standard={["Eq. 7–10：安全函数与约束优化", "Prop. 4.1：优化时间收敛条件", "Tables 2–4：任务成功与安全"]} deep={["推导链式梯度和约束投影", "验证实际推理预算与回退策略", "区分筛选后的实验与无条件试验"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念流程，不是原论文 Figure。**
+
+~~~text
+初始噪声 z0 + 当前观测 s
+            ↓
+    Frozen generative VLA π
+            ↓
+      Candidate action chunk
+            ↓
+        Safety function h
+      ┌─────┴──────┐
+    h ≥ 0        h < 0
+      ↓             ↓
+  允许候选       噪声空间梯度
+                + 约束优化
+                    ↓
+            新 z → 再生成动作
+                    ↓
+         再验证；预算耗尽则不放行
+~~~
+
+这是对生成过程的干预，而不是仅对最后动作坐标逐项截断。对独立审核系统而言，安全函数可视为与 VLA 分离的接口；但作者算法需要可微生成过程。
+
+## 核心机制
+
+令 A=π(z,s)，h(A)≥0 为给定模型中的安全条件：
+
+~~~text
+H(z) = h(π(z,s))
+g = ∇z H = Jπᵀ ∇A h
+min_u  1/2 ||u + z − z0||²
+s.t.   gᵀu ≥ δ − H(z)
+~~~
+
+正裕度 δ 使理想连续优化满足 dH/dτ ≥ δ − H。积分得到：
+
+~~~text
+H(τ) ≥ δ + (H(0) − δ) exp(−τ)
+τ_hit ≤ ln(1 − H(0)/δ), for H(0)<0
+~~~
+
+需要梯度非零、局部正则性与可行的求解。τ 是数学优化时间，不是机器人的实际毫秒延迟。离散实现仍应重新检查候选安全条件。没有可接受候选时不放行。
+
+## Key figures
+
+- [Fig. 2（原文）](https://arxiv.org/html/2612.03665v1)：玩具实验对照修正空间，200 次试验，作者报告 NSC 安全成功率 100%，比较基线最高 79%；不是实机保证。
+- [Table 2–3（原文）](https://arxiv.org/html/2612.03665v1)：分别核对 TSR（任务成功）、CAR（碰撞避免）和 SS（安全成功）；不要用单一任务成功率评价安全。
+- [Fig. 5 与 Table 4（原文）](https://arxiv.org/html/2612.03665v1)：Fig. 5 是初始方案危险的条件样本，Table 4 是指定障碍布置的 60 次试验，两者分母不同。
+
+## Authors report
+
+| Setting | TSR (%) base → NSC | CAR (%) base → NSC | SS (%) base → NSC |
+| --- | --- | --- | --- |
+| VLA-Arena π0.5 | 44 → 46 | 38 → 60 | 21 → 34 |
+| SafeDetour | 90 → 89 | 12 → 74 | 10 → 67 |
+| Real-world, Table 4 | 85 → 98.3 | 60 → 100 | 58.3 → 98.3 |
+
+这些是论文指定协议下的作者报告结果，不是跨环境的普适统计。实机结果仅涵盖指定障碍布置。
+
+## AI interpretation
+
+可在相同的原始 action chunk 上比较直接动作空间投影、噪声空间修正和只拒绝不修正三类方法，固定安全 evaluator，测量安全成功、任务效用、纠正代价与 p95 延迟。冻结主模型有利于隔离安全层的贡献，但冻结不代表无需访问生成器内部梯度。
+
+## Caveats
+
+给定 h 的满足不等于真实世界安全。观测盲区、障碍运动、模型错误、离散步长、低梯度区和计算预算可能使修正失败；停止策略也必须验证。不要把连续时间命题当作机器人实时安全证明，也不要把 10/10 条件样本当作无条件成功率。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year:"2019", title:"FIRST — Ames et al.: Control Barrier Functions: Theory and Applications", why:"安全约束、前向不变性与控制可行性", url:"https://doi.org/10.23919/ECC.2019.8796030"},
+  {year:"2026", title:"SafeFlowMatcher", why:"生成策略的安全约束对照", url:"https://proceedings.iclr.cc/paper_files/paper/2026/hash/58b1b19bbbcce03bfb66ea60344e41ea-Abstract-Conference.html"},
+  {year:"2026", title:"VLA-Arena", why:"具身模型安全评测协议", url:"https://icml.cc/virtual/2026/poster/61388"}
+]} />
+
+## Reading checklist
+
+- [ ] 推导噪声空间的链式梯度。
+- [ ] 解释优化时间与实际控制延迟的区别。
+- [ ] 比较 TSR、CAR 与 SS 的分母和含义。
+- [ ] 分辨条件实机样本和无条件试验。
+- [ ] 思考如何验证安全函数和回退动作。
+
+## 自测
+
+<details>
+<summary>若 H(z) 为负且梯度为零，是否仍能保证此步修正？</summary>
+<p>不能。线性约束左侧为零而右侧为正，局部问题不可行。需要重新采样、另一个可验证的修正途径或安全回退；不能将原动作当成已经安全。</p>
+</details>
+
+## Sources and attribution
+
+[arXiv v1 主文及附录](https://arxiv.org/html/2612.03665v1)，Kim et al. 表中数值为作者报告的实验汇总，原 Figure 仅链接。流程图为 AI-generated explanatory diagram；未复制原图或重绘定量曲线。
