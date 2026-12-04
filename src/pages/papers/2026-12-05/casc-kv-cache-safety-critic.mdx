@@ -1,0 +1,101 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "CASC: Cross-Attention Safety Critic for Failure Prediction and Mitigation"
+authors: "William Sharpless et al."
+date: "2026-12-05"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.04466"
+notionUrl: "https://app.notion.com/p/42c7dd5567ec816c9011d02a34688ccf"
+summary: "冻结主驾驶模型，利用 VLM 的 KV cache 预测候选轨迹风险并重排序；检验内部表征是否具有可利用的安全信息。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+CASC 不直接重新训练主驾驶模型，而从冻结 VLM 的多层 KV cache 读取表征，训练独立的 cross-attention safety critic。它估计未来安全裕度的分布，并利用动作条件化评分选择候选轨迹。作者报告两候选选择相对随机减少约 15% 的联合失败。阅读范围：v1 Section 2.1、Fig. 4、7、9、Section 4、Appendix B Eq. 2–4；未独立复现。
+
+<ReadingPath quick={["Abstract：冻结模型与 safety critic", "Fig. 7：候选排序收益"]} standard={["Section 2.1：KV cache 和安全 query", "Appendix B Eq. 2–4：联合裕度与分布", "Fig. 4、7、9：检测与干预的区别"]} deep={["比较校准、罕见失败与采样偏差", "检查非反应式仿真局限", "设计内部表征和独立感知的对照"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念流程，不是原论文 Figure。**
+
+~~~text
+驾驶场景观测
+      ↓
+  Frozen VLM ── KV cache ──→ Cross-attention safety critic
+      ↓                              ↓
+  Action expert                场景风险分布
+      ↓                              │
+  K 条候选轨迹 ──────────────→ 动作条件化评分
+                                     ↓
+                              选择较安全候选
+                                     ↓
+                              独立检查与执行
+~~~
+
+最后一项独立检查是建议的部署边界，不声称是原论文已验证的独立模块。CASC 利用主模型内部表征，因此不同于只观察环境和黑盒输出的监督器。
+
+## 核心机制
+
+作者用 27 个 query 对应 9 类安全目标和 3 个时间范围（1、3、6 秒）。8 类安全谓词的裕度可组成联合裕度。用 v_j(a) 表示第 j 类安全裕度，负值表示违反约束：
+
+~~~text
+v_joint(a) = min_j v_j(a)
+p_failure ≈ (1/K) Σ_k 1[v_joint(a_k) is negative]
+~~~
+
+场景级监督来自同一场景的多次动作采样。损失组合分位数回归、风险二分类与均值回归，因而输出不只是一个二元判断。动作条件化头则可区分同一场景的不同轨迹。分布估计和候选排序是不同任务：危险场景中仍可能存在安全候选。
+
+## Key figures
+
+- [Fig. 4（原文）](https://arxiv.org/html/2612.04466v1)：比较安全预测基线，关注 F1 的分母、失败类别及阈值；分类改善不直接等价于事故减少。
+- [Fig. 7（原文）](https://arxiv.org/html/2612.04466v1)：改变候选数并比较随机选择与 critic 排序，检查联合失败的相对降低而非绝对成功率。
+- [Fig. 9（原文）](https://arxiv.org/html/2612.04466v1)：检查存在安全候选却未选中的失败案例；区分生成器没提供安全候选和排序错误。
+
+## Authors report
+
+作者使用约 28 万个失败富集场景训练，来自超过 50 万个筛查场景，每场景六次采样。报告相对微调 VLM 基线的 F1 优势（部分比较约 15–25 个百分点），并在指定非反应式驾驶仿真中报告候选重排序收益：
+
+| 候选数 | 相对随机选择的联合失败降低 |
+| --- | --- |
+| 2 | 约 15% |
+| 6 | 最高约 25% |
+
+这是作者报告的相对降低，不是绝对事故率，也不是实机机械臂安全结果。
+
+## AI interpretation
+
+对 VLA 安全研究，一个关键对照是让相同候选集分别经 KV-cache critic、仅外部传感器 critic、以及融合 critic 排序。固定安全标签和计算预算，测量安全召回、风险校准、选择后联合失败、任务效用与延迟。可把无安全候选率与排序失败率分开汇报。CASC 是内部表征监督基线；NSC 则是生成器噪声空间修正，两者可以互补。
+
+## Caveats
+
+非反应式驾驶仿真不能保证实际闭环环境的安全；风险标签与评价器可能有误差；共享同一感知表征可能导致共同盲区；失败富集训练分布与部署分布不同，需重新校准。罕见安全事件预测仍然困难。增加候选数量需要额外计算，并不保证存在安全候选。未验证迁移至机械臂。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year:"2024", title:"FIRST — π0: A Vision-Language-Action Flow Model for General Robot Control", why:"理解 VLM 与连续动作专家的结构", url:"https://arxiv.org/abs/2410.24164"},
+  {year:"2025", title:"Alpamayo-R1", why:"驾驶推理与动作预测的背景，本文参考文献", url:"https://arxiv.org/abs/2511.00088"},
+  {year:"2026", title:"Noise-Space Safety Corrector", why:"相邻方法：候选排序和生成器内部修正的对比", url:"https://arxiv.org/abs/2612.03665"}
+]} />
+
+## Reading checklist
+
+- [ ] 解释 KV cache 如何提供冻结 VLM 的中间表征。
+- [ ] 推导最小安全裕度与联合违反事件的关系。
+- [ ] 区分场景级风险估计和候选级排序。
+- [ ] 解释相对风险降低和绝对百分点的区别。
+- [ ] 设计共享感知与独立感知的消融。
+
+<details>
+<summary>如果增加候选数量，是否一定减少失败？</summary>
+<p>不一定。即使生成器提供安全候选，critic 也可能排序错误；若所有候选均危险，则只进行排序不能创造安全方案。需要单独验证回退策略和推理预算。</p>
+</details>
+
+## Sources and attribution
+
+[Sharpless et al., arXiv v1 主文及附录](https://arxiv.org/html/2612.04466v1)。原 Figure 仅链接，未复制或重绘定量图。流程图是 AI-generated explanatory diagram。
