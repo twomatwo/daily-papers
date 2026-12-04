@@ -1,0 +1,96 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "How twist angle inhomogeneity masks the superconducting order parameter symmetry"
+authors: "Ilaria Maccari, Louk Rademaker, Giulia Venditti"
+date: "2026-12-05"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2606.17191"
+notionUrl: "https://app.notion.com/p/42c7dd5567ec813185b4c5777f3f6f38"
+summary: "长程相关的扭角无序可让局部无节点超导的全局刚度呈现近线性温度依赖，掩盖配对对称性。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+在魔角附近，超导温度对局部扭角极为敏感。作者从弹性模型获得长程相关的角度涨落，再用随机阻抗网络计算全局微波响应。即便局部采用有隙的 s 波模型，全局刚度也可能近似线性随温度降低。因而不能仅凭全局刚度推断节点。阅读范围：arXiv v2 Eq. 5–7、10–14、Fig. 3 及相关讨论；没有独立复现。
+
+<ReadingPath quick={["Abstract 与 Fig. 3：局部与全局刚度", "结论：配对对称性的歧义"]} standard={["Eq. 5–7：弹性无序", "Eq. 10–14：阻抗网络", "Fig. 3：刚度及实部电导"]} deep={["推导角度相关函数的红外截断", "复现随机阻抗网络并比较 EMT", "区分局部谱与宏观测量"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 机制流程，并非原论文 Figure。**
+
+~~~text
+随机面内力 → 位移场 u(r)
+                 ↓ curl
+        长程相关的局部扭角 θ(r)
+                 ↓ 非线性超导 dome
+        不同位置的局部 Tc 与 Js
+                 ↓
+      R + iωL 随机阻抗网络
+                 ↓
+      全局 σ1、σ2 与有效刚度
+                 ↓
+      不必保留局部 s 波的温度形式
+~~~
+
+关键区别：单个区域的超流响应、局部响应的空间平均、整个连通网络的有效响应是三个不同的量。
+
+## 核心机制
+
+二维弹性 Green 函数的长波行为 G(k) ∝ 1/k²。采用短程随机力，局部旋转涨落由位移的旋度给出，因此角度谱 Cθ(k) ∝ 1/k²。在二维积分得到带红外与紫外截断的对数相关。无序不能仅描述为独立随机格点。
+
+局部超导参数服从扭角依赖的 dome；作者采用 nodeless BCS 局部模型和 BKT 处理。在网络中，局部电感与局部刚度反比：
+
+~~~text
+L = ℏ² / (4 e² kB Js)
+Zbond = R + iωL
+σ = 1/Ztot = σ1 − iσ2
+~~~
+
+以上沿用文中刚度与阻抗定义。全局响应须解网络，不能直接平均 Js。弱链路和连通性改变温度依赖。
+
+## Key figures
+
+- [Fig. 3（原文）](https://arxiv.org/html/2606.17191v2)：看不同扭角涨落下全局超流刚度随温度的曲线，比较洁净极限及有效介质理论（EMT）；作者对 100 个无序实现平均。不要把全局近线性视为局部节点的直接测量。
+- [Fig. 3 的电导结果与讨论（原文）](https://arxiv.org/html/2606.17191v2)：实部光电导的峰展宽及残余响应为识别非均匀性的附加线索。注意频率、模型与温度范围。
+
+## Authors report
+
+作者的代表性模型使用约 1.1° 的魔角、约 0.1° 的 dome 宽度及约 4 K 的最高临界温度。无序可使宏观刚度接近线性并使转变变宽。EMT 难以体现相关无序导致的空间连通性。与 BKT 普适跳变线的交点在强非均匀网络中不能直接解释为均匀体系的临界温度。
+
+## AI interpretation
+
+实验上可把同一器件的局部扭角成像、局域能隙谱与宏观复电导联合起来。将局部参数作为输入，比较有节点和无节点模型经过同一个网络后的可辨识性；不要只用单条刚度曲线拟合配对对称性。可对多个测量频率进行联合拟合，并比较空间分布已知的样品。
+
+## Caveats
+
+这是特定弹性和阻抗模型的反例，不证明实际魔角样品一定为 s 波。近线性只是在指定温度和无序范围内出现，并非严格 T→0 的普适定律。样品的应变、掺杂、接触、涡旋以及有限尺寸也可影响测量。本文 v2 已列 PRL 137, 236001，期刊正式在线日期未独立核实。
+
+## Historical Reading Chain
+
+<Timeline items={[
+  {year:"2020", title:"FIRST — Uri et al.: Mapping the twist-angle disorder and Landau levels in magic-angle graphene", why:"直接测量局部角度不均匀性", url:"https://doi.org/10.1038/s41586-020-2255-3"},
+  {year:"1977", title:"Nelson & Kosterlitz: Universal Jump in the Superfluid Density", why:"均匀二维系统的 BKT 跳变基准", url:"https://doi.org/10.1103/PhysRevLett.39.1201"},
+  {year:"1979", title:"Halperin & Nelson: Resistive transition in superconducting films", why:"二维超导相位涨落与输运", url:"https://nelson.hsites.harvard.edu/publications/resistive-transition-superconducting-films"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分局部配对振幅、相位刚度与全局有效刚度。
+- [ ] 推导随机力到旋转涨落谱的 k 依赖。
+- [ ] 理解网络连通性为何无法用简单平均代替。
+- [ ] 用 Fig. 3 检验近线性响应的适用范围。
+- [ ] 提出区分节点和无序机制的独立观测。
+
+<details>
+<summary>若宏观刚度近似线性随温度降低，是否证明存在节点？</summary>
+<p>不能。局部有隙的响应经过空间相关的非均匀网络，仍可能产生类似宏观温度依赖。需要局域测量及额外电导信息。</p>
+</details>
+
+## Sources and attribution
+
+[Maccari, Rademaker, Venditti, arXiv v2](https://arxiv.org/html/2606.17191v2)；[期刊 DOI](https://doi.org/10.1103/djwx-lqsx)。原图仅链接，未复制或重绘定量数据。流程图为 AI-generated explanatory diagram。
