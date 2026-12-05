@@ -1,0 +1,91 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Polaron quantum Zeno effect and many-body entanglement dynamics on a monitored Hubbard-Holstein quantum simulator"
+authors: "Chan Bin Bark et al."
+date: "2026-12-06"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.06317"
+notionUrl: "https://app.notion.com/p/42c7dd5567ec818eb4e8ee13f5518d96"
+summary: "通过改变声子测量基，调控电子传播与电荷密度波关联，揭示电子声子纠缠的动力学作用。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+数字量子模拟不仅可以模拟电子与晶格的耦合，还可以在演化中选择测量哪一种声子可观测量。作者比较声子位移和声子数投影，发现它们对电子扩展及半填充 CDW 关联的影响不同。阅读范围：v1 主文 Eq.1–3、Fig.2–5、Methods 及补充材料相关段落；未复现。
+
+<ReadingPath quick={["Fig. 2：约化密度矩阵", "Fig. 3 与 5：测量基选择"]} standard={["Eq. 1–3：模型与结构因子", "Fig. 2–5：单电子与半填充对照", "Methods：截断与测量"]} deep={["推导声子态重叠与纯度", "Supplement S1、S6：有效作用与强耦合截断", "区分测量诱导动力学与平衡相图"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念图，非原文 Figure。**
+
+~~~text
+电子位置叠加
+    ↓ 局域电子–声子耦合
+不同位置 ↔ 不同晶格位移
+    ↓ 声子记录位置信息
+电子约化态的空间相干性降低
+    ├─ 位移基投影：保留位置相关记录
+    └─ 声子数基投影：破坏位移记录，部分恢复扩展
+~~~
+
+测量的选择改变的是信息与动力学，不是简单地增加同一种噪声。
+
+## 核心机制
+
+Hubbard–Holstein 模型由近邻电子跃迁 J、局域排斥 U、局域振子频率 omega0 及电子密度与振子位移的耦合 g 构成。取 hbar=1，位移算符是 b+b†。对于单电子，可以将联合态按电子位置分解。
+
+~~~text
+|Psi> = sum_x sqrt(p_x) |x> |phi_x>
+rho_e(x,x') = sqrt(p_x p_x') <phi_x'|phi_x>
+S2 = -log2 Tr(rho_e^2)
+U_eff = U - 2 g^2 / omega0
+~~~
+
+当两个条件声子态越来越可区分，电子非对角相干项越小。对等概率两位置的纯联合态，若重叠模为 s，则约化态纯度为 (1+s²)/2。这是教学推导，并非原文数值。原子极限配方可通过配方完成平方得到 U_eff；它不等于有限频率下所有动力学的完整有效模型。
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.06317v1)：看 Rényi 熵及密度矩阵非对角元素，区分纠缠和设备噪声。
+- [Fig. 3](https://arxiv.org/html/2612.06317v1)：比较扩展宽度与声子数、位移测量条件，关注强耦合编码截断。
+- [Fig. 4–5](https://arxiv.org/html/2612.06317v1)：比较半填充的电荷、自旋结构因子及不同测量基；结构因子随时间变化不是无限体系平衡相变证明。
+
+## Authors report
+
+在七格单电子链中，声子耦合增强伴随空间相干性减少；作者通过中途测量比较两种声子基，观察到数基投影促进传播。在六格半填充链中，电荷和自旋关联随有效作用变号附近发生动力学交叉，数基投影削弱 CDW 关联，而位移基投影较能维持它。
+
+## AI interpretation
+
+有价值的控制变量是测量基，而不只是测量频率。可以在相同 Hamiltonian 与测量次数下，比较不同基的电子纯度、传播宽度及结构因子。对量子材料而言，这是研究电子与其他自由度之间信息交换的一个数字模拟范式，不等于已经在真实晶体中实现同样的操控。
+
+## Caveats
+
+默认每振子两个 qubit，仅允许 n≤3；额外编码 n≤7 改善强耦合截断。有限链、有限时间、Trotter 误差和误差缓解均限制解释。谱函数能量分辨率约为 J，不能分离所有声子边带。设备结果与同一理想电路模拟不是对无限模型的直接验证。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2003",title:"FIRST — Zurek: Decoherence, einselection, and the quantum origins of the classical",why:"理解条件环境态的区分与相干性损失",url:"https://doi.org/10.1103/RevModPhys.75.715"},
+{year:"1959",title:"Holstein: Studies of polaron motion",why:"局域电子声子耦合模型背景；题录核查，直达受限",url:"https://doi.org/10.1016/0003-4916(59)90002-8"},
+{year:"1977",title:"Misra & Sudarshan: The Zeno paradox in quantum theory",why:"测量改变动力学的基础；题录核查，直达受限",url:"https://doi.org/10.1063/1.523304"}
+]} />
+
+## Reading checklist
+
+- [ ] 从联合纯态推导约化密度矩阵。
+- [ ] 比较 Fig. 3 的两种测量基。
+- [ ] 推导 U_eff 并解释其适用范围。
+- [ ] 区分有限链 CDW 关联与热力学长程有序。
+
+<details>
+<summary>为何仅追踪电子会看到相干性损失，即使全系统仍纯？</summary>
+<p>电子的位置与不同声子态纠缠，迹掉声子后非对角元被条件声子态的重叠乘上。全系统的纯度和电子子系统的纯度不是同一量。</p>
+</details>
+
+## Sources and attribution
+
+[Bark et al., v1 主文与补充材料](https://arxiv.org/html/2612.06317v1)。原始 Figure 仅链接，不复制、不重绘定量数据。流程为 AI-generated explanatory diagram。
