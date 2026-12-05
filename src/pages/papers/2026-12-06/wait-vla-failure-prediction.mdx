@@ -1,0 +1,102 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Introspective Features for Failure Prediction in Vision-Language-Action Models"
+authors: "Ziyao Shangguan, Ann Song, Tesca Fitzgerald"
+date: "2026-12-06"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.06308"
+notionUrl: "https://app.notion.com/p/42c7dd5567ec819db3aadff58d0fc482"
+summary: "用 WAIT 关系特征与轻量 GRU 预测最终任务失败，检验跨任务泛化与提前报警。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+作者不重新训练 VLA，而是把内部信号间的关系及时间变化转成 WAIT 特征，用小型 GRU 从部分执行轨迹预测最终任务失败。相较原始信号，在相同特征预算下关系特征更有预测价值。重点正文：v1 Sections 3–6、Tables 1–5、Fig.2–4；未复现。
+
+<ReadingPath quick={["Fig. 2：任务分割泛化","Table 5：首次检测时间"]} standard={["Tables 1–4：WAIT 特征","Eq. 6–7：GRU 与训练","Fig. 3–4：特征消融"]} deep={["检查 Appendix A/B/C：特征、基线与指标","比较匹配 FPR 的结果","设计独立外部感知与内部表征融合实验"]} />
+
+## Big picture
+
+**AI-generated explanatory diagram — 概念图，不是原文 Figure。**
+
+~~~text
+观测、候选动作、内部信号（attention / value / attribution）
+           ↓
+   W：对环境变化的响应
+   A：注意力与归因是否一致
+   I：模型内部的协调关系
+   T：跨时间步的一致性
+           ↓
+  关系特征序列 → 单向 GRU → 最终任务失败分数
+           ↓
+  校准阈值 → 报警（干预效果尚需验证）
+~~~
+
+## 核心机制
+
+模型只使用当前与过去的信号。举例：两个相邻规划块重叠的部分可以比较，若执行了 e 步、预测块长度为 C，则可构造重新规划偏差。
+
+~~~text
+r_t = RMS(A_(t-1)[e:C] - A_t[0:C-e])
+relative_change = log(r_t / (image_change + epsilon))
+h_t = GRU(x_t, h_(t-1))
+p_t = sigmoid(w^T h_t + b)
+~~~
+
+以上是 Eq.6 与 Table 2 的紧凑表述。训练使用每个 episode 的最终成功或失败标签，监督所有有效前缀的预测；GRU 为单向、32 隐单元。注意梯度归因的额外计算成本不能由 GRU 大小直接推断。
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.06308v1)：按任务分割和按轨迹随机分割的逐步 AUROC；前者要求测试任务不出现在训练与校准。
+- [Fig. 3](https://arxiv.org/html/2612.06308v1)：特征数量与表现，前几个互补特征贡献较大。
+- [Fig. 4](https://arxiv.org/html/2612.06308v1)：六特征预算下的原始信号和关系特征对比，GRU 与训练流程相同。
+- [Table 5](https://arxiv.org/html/2612.06308v1)：正确检测失败轨迹的相对首次报警时刻，而非碰撞前剩余秒数。
+
+## Authors report
+
+三种策略、两个 LIBERO 设置及 40 次任务分割实验。目标 episode FPR 为 10% 时，正确检测到的失败轨迹平均报警进度如下：
+
+| Policy | First-detection time |
+| --- | --- |
+| π0.5 | 13.1% |
+| π0-FAST | 13.0% |
+| OpenVLA-OFT | 13.6% |
+
+该指标条件于正确检测的失败轨迹，不能替代召回率。基线原始 operating points 不一定具有相同 FPR。作者报告关系特征在相同六输入预算下改善预测。
+
+## AI interpretation
+
+可以将 WAIT 用作主 VLA 内部状态的探针，而不是独立物理安全系统的完整实现。固定候选动作、测试轨迹与标签，分别训练原始观测、内部关系特征、独立外部相机、以及融合输入的风险预测器。应同时评价 pre-event recall、实际提前秒数、误干预、推理延迟和任务效用。优先测试共享视觉盲区能否由独立视角补偿。
+
+## Caveats
+
+最终任务失败不等价于物理危险。提前识别任务失败也不证明可以阻止危险。模型特定特征选择可能限制跨架构迁移；不同基线的适用条件不同，语言变体因指令损坏被排除。未验证此方案在实机机械臂中的物理安全保证。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2025",title:"FIRST — SAFE: Multitask Failure Detection for Vision-Language-Action Models",why:"直接内部表征故障预测基线",url:"https://proceedings.neurips.cc/paper_files/paper/2025/hash/392d0d05e2f514063e6ce6f8b370834c-Abstract-Conference.html"},
+{year:"2025",title:"Sentinel — Unpacking Failure Modes of Generative Policies",why:"时间一致性与任务进展监督",url:"https://proceedings.mlr.press/v270/agia25a.html"},
+{year:"2024",title:"π0: A Vision-Language-Action Flow Model for General Robot Control",why:"连续动作块与生成器架构",url:"https://arxiv.org/abs/2410.24164"}
+]} />
+
+## Reading checklist
+
+- [ ] 理解四类 WAIT 特征的物理或统计含义。
+- [ ] 从 Eq.6–7 区分逐步分数和最终任务标签。
+- [ ] 解释 task-disjoint split 的意义。
+- [ ] 区分首次报警进度、召回率与危险提前量。
+- [ ] 设计独立传感器消融实验。
+
+<details>
+<summary>为什么相对报警时刻较早不等于安全性较高？</summary>
+<p>该指标只统计已经正确检测的失败 episode，可能忽略漏检；且任务失败时间不一定是物理危险发生时间。必须结合实际提前量、召回、误报和干预时延。</p>
+</details>
+
+## Sources and attribution
+
+[Shangguan et al., arXiv v1](https://arxiv.org/html/2612.06308v1)。原始 Figure 仅外链，未复制或重绘定量图。流程为 AI-generated explanatory diagram。
