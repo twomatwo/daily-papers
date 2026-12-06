@@ -1,0 +1,104 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Graphene as a Backbone for Global Phase Coherence in Disordered Superconductors"
+authors: "Ron Nordman, Irina Volotsenko, Partha Sarathi Banerjee, Boris Minkovich, Ilya Goykhman, Efrat Shimshoni, Aviad Frydman, Amit Keren"
+date: "2026-12-07"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.02399"
+notionUrl: "https://app.notion.com/p/42a7dd5567ec81e1a4bbe93842617ac8"
+summary: "石墨烯与无序氧化铟耦合，增强环流稳定性而不显著改变低温刚度。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+对照无序 aInO 环与 aInO–graphene 环，作者通过无接触热力学测量发现：混合体系的可测刚度延伸到较高温度，低温刚度却接近对照；环流也更稳定。关键是区分局部配对、全局相位连接与动力学势垒。阅读范围为 v1 主要正文、图注、End Matter 相关推导；未复现。
+
+<ReadingPath quick={["Fig. 2：刚度随温度变化","Fig. 3：低磁通环流稳定性"]} standard={["Eq. 1：London 响应","Eq. 3–5：配对与连接性模型","Fig. 4 与 Eq. 6：弛豫"]} deep={["End Matter：Pearl length 提取","Supplement II–V：背景校准与集体 creep","检验模型可识别性"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（概念而非实验图）。
+
+~~~text
+局域超导区域  --弱连接--  局域超导区域
+       |                        |
+       +--- graphene 耦合通道 ---+
+               ↓
+     更稳定的全局相位连接（作者解释）
+               ↓
+    环流维持 / 相滑移有效势垒增大
+~~~
+
+## 核心机制
+
+固定相位绕数时改变线圈磁通，测量环的磁矩并反推 Pearl length。用 Eq. 1 写成二维电流响应的简化形式：
+
+~~~text
+j_s = rho_s [(Phi_0 / 2π) grad(phi) - A_tot]
+rho_s(2D) = 1 / (mu_0 Lambda)
+Phi_0 = h / (2e)
+~~~
+
+相位绕数改变需要相滑移，类似涡旋穿过环宽。在线性区绕数保持不变；临界磁通以上可以出现衰减。Eq. 3–5 用现象学形式分开两个温度因子：
+
+~~~text
+rho_s(T) / rho_s(0) = D(T) × exp[-L(T) / ell]
+D(T) = delta_BCS(tau) × tanh(alpha × delta_BCS(tau) / (2 tau))
+tau = T / T_pair
+~~~
+
+D 描述局部配对的温度依赖，L 是模型有效连接距离，ell 是拟合尺度。两种体系在相同 D 下可以有不同全局刚度温度依赖。该分解不是独立显微测量。
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.02399v1)：比较各厚度配对样品的刚度–温度关系，注意低温刚度与高温可测范围不是同一个指标。
+- [Fig. 3](https://arxiv.org/html/2612.02399v1)：在低磁通下比较环磁矩随时间的演化。150 nm 配对在 2.8 K 的差异最直观。
+- [Fig. 4](https://arxiv.org/html/2612.02399v1)：临界磁通以上的磁矩弛豫及模型提取的激活能，注意后者是拟合量。
+
+## Authors report
+
+三对样品的厚度分别为 50、80、150 nm。Table 1 拟合的零温二维刚度（nH⁻¹）：
+
+| Thickness | Pristine | Hybrid |
+| --- | --- | --- |
+| 50 nm | 1.27(7) | 1.26(6) |
+| 80 nm | 1.54(6) | 1.66(6) |
+| 150 nm | 4.9(2) | 5.1(2) |
+
+150 nm hybrid 在 2.8 K、0.2 pWb 的环磁矩于测量窗口内无可见衰减。Eq. 6 采用 collective creep 模型拟合弛豫，得到更大有效激活能；不等于直接观察每次相滑移。
+
+## AI interpretation
+
+比较相同刚度条件下的环流衰减，有助于把静态相位响应与动力学稳定性分开。二维异质结构可提供额外的相干通道，这比仅以输运零电阻判断相干更具辨识力。
+
+## Caveats
+
+拟合的 T_pair 不是独立测量的局域能隙关闭温度。拟合连接尺度不应直接解释为成像得到的长度；有限时间内无衰减并非无限寿命。没有证明石墨烯自身出现独立本征超导或给出所有无序体系的普适规律。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"1995",title:"FIRST — Emery & Kivelson: Importance of phase fluctuations in superconductors with small superfluid density",why:"区分配对和相位有序",url:"https://doi.org/10.1038/374434a0"},
+{year:"1963",title:"Ambegaokar & Baratoff: Tunneling Between Superconductors",why:"连接模型的 Josephson 电流基础",url:"https://doi.org/10.1103/PhysRevLett.10.486"},
+{year:"1977",title:"Nelson & Kosterlitz: Universal Jump in the Superfluid Density",why:"二维相刚度和涡旋物理",url:"https://doi.org/10.1103/PhysRevLett.39.1201"}
+]} />
+
+## Reading checklist
+
+- [ ] 推导固定绕数时的 London 响应。
+- [ ] 比较 Fig. 2 与 Fig. 3 的不同信息。
+- [ ] 区分拟合势垒和直接测量。
+- [ ] 阅读 Emery–Kivelson。
+
+<details>
+<summary>自测：低温刚度相同，为什么环流寿命可以不同？</summary>
+<p>小扰动刚度衡量局部自由能曲率；相滑移需要跨越有限幅度的势垒。曲率相近不要求势垒高度相同。</p>
+</details>
+
+## Sources and attribution
+
+[Nordman et al., arXiv v1](https://arxiv.org/html/2612.02399v1)，含 End Matter 和 supplement。原图仅外链；未复制或重绘定量曲线。流程为 AI-generated explanatory diagram。历史前作按题录和相关性核查。
