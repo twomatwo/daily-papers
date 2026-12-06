@@ -1,0 +1,99 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates"
+authors: "Xinyue Zhu, Shuangyu Xie, Kaiyuan Chen, Uksang Yoo, Yuke Zhu, Linxi Fan, Spencer Huang, Ken Goldberg"
+date: "2026-12-07"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.06252"
+notionUrl: "https://app.notion.com/p/42d7dd5567ec816e9f5ff76c77dabd7e"
+summary: "让 coding agent 通过诊断学生策略失败，迭代改进仿真教师程序及其生成的示范。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+教师程序能成功操纵物体并不意味着其示范适合行为克隆。作者构建 coding-agent 闭环，从学生失败定位数据缺陷，修订教师程序与训练配置。在 11 个单任务中报告平均成功率从 34.5% 到 98.0%。这是数据工程实验而非新的 VLA 架构；核查 v1 Section 3–5、图注和 Tables 2–5，未复现。
+
+<ReadingPath quick={["Fig. 1：闭环","Table 2：单任务与多任务结果"]} standard={["Section 3：教师和学生","Fig. 7：数据缺陷","Table 4：实机结果"]} deep={["Section 5：修复策略及训练资源","Discussion：泛化和评估","设计匹配预算的消融"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（概念流程，非原文 Figure）。
+
+~~~text
+Coding agent
+     ↓
+Privileged simulator-state teacher program
+     ↓
+Generate demonstrations → train student policy
+     ↓
+Evaluate student rollouts → align failures by teacher nodes
+     ↓
+Diagnose observability / consistency / robustness
+     ↓
+Revise teacher, data and recipe → repeat
+~~~
+
+## 核心机制
+
+可将问题抽象为双层优化（教学形式，不是论文的编号方程）：
+
+~~~text
+D(c) = demonstrations from teacher code c
+theta*(c,h) = argmin_theta L_BC(theta; D(c), h)
+choose c,h to maximize student success on development scenes
+~~~
+
+教师可用仿真真值，学生只用部署时的观测。因此给定同一个观测可能对应不同正确教师动作。即便教师完美，学生仍可能因信息不足、策略歧义或执行误差而失败。修正包括去除不可见等待、统一动作策略、增加误差容忍和恢复示范。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.06252v1)：代码版本、数据与学生策略的迭代对应关系。
+- [Fig. 6–7](https://arxiv.org/html/2612.06252v1)：查阅哪些数据缺陷在何种实验出现，区分可观测性、一致性、鲁棒性。
+- [Tables 2–4](https://arxiv.org/html/2612.06252v1)：对照原 benchmark、初始教师数据、最终学生；实机表单独阅读。
+
+## Authors report
+
+| Experiment | Published baseline | Final |
+| --- | --- | --- |
+| 11 single tasks (mean) | 34.5% | 98.0% |
+| LIBERO-Long SmolVLA | 71.4% | 93.6% |
+| RoboTwin 2.0 π0.5 | 47.6% | 96.8% |
+
+研究共 13 个实验、25 个不同任务、9 个 benchmark。两项数字孪生任务在真实机器人各 20 次，分别成功 20 和 19 次。开发场景与 held-out 场景分开；后者提交上限为 3 次（多任务 VLA 为 5 次），只反馈成功率。
+
+## AI interpretation
+
+可把 agent 放在实验设计层而不是动作层：基于失败节点维护数据问题假设、进行有预算的验证、更新可复现的示范生成代码。对 AutoLab 与 VLA safety 的启发是用同一批固定轨迹独立评价危险，而不是让 agent 仅优化成功率。
+
+## Caveats
+
+数据量和训练步数也可能被 agent 改动；结果不是每种数据修改的独立因果估计。有限 held-out 查询仍有选择反馈。两项实机数字孪生结果不能外推为开放环境安全或泛化保证；任务成功不等于物理安全。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2023",title:"FIRST — MimicGen",why:"从少量示范自动扩展数据",url:"https://proceedings.mlr.press/v229/mandlekar23a.html"},
+{year:"2011",title:"DAgger",why:"学习者诱导分布和误差累积",url:"https://proceedings.mlr.press/v15/ross11a.html"},
+{year:"2017",title:"DART",why:"扰动教师以收集恢复动作",url:"https://proceedings.mlr.press/v78/laskey17a.html"}
+]} />
+
+## Reading checklist
+
+- [ ] 区分 teacher success 和 student success。
+- [ ] 用 Fig. 7 给三个数据缺陷各找一个例子。
+- [ ] 对照 Table 5 的训练预算。
+- [ ] 解释为什么 held-out feedback 不能视为完全盲测。
+- [ ] 设计包含安全标签的独立评估。
+
+<details>
+<summary>自测：教师等待固定时间，但图像没有变化，学生为什么可能学不会？</summary>
+<p>在学生观测下相同输入对应等待或移动两类动作，隐藏的时间条件导致标签歧义。可以修改教师策略使转换条件可观测，或提供适当历史信息。</p>
+</details>
+
+## Sources and attribution
+
+[Zhu et al., arXiv v1](https://arxiv.org/html/2612.06252v1)。原始 Figure 仅链接；概念流程为 AI-generated explanatory diagram。表中为作者报告的标量，不复制原图或重绘曲线。
