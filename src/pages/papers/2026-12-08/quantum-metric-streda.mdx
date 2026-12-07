@@ -1,0 +1,90 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Quantum geometry from non-Hermitian gauge fields: A Středa-type relation for the quantum metric"
+authors: "Nathan Goldman, Baptiste Bermond"
+date: "2026-12-08"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.07854"
+notionUrl: "https://app.notion.com/p/42f7dd5567ec81139ffdf1cae4e89dac"
+summary: "虚规范场使量子度规表现为可测的静态密度响应。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+传统 Středa 关系由磁场引起的密度变化读取 Hall 拓扑。本文构造虚矢势的对应关系，读取多体量子度规。核心是归一化右本征态的非酉变换产生密度协方差响应，而不是能谱变化。阅读范围：v1 主文关键推导、Fig. 1–3 图注及补充材料目录；未复现。
+
+<ReadingPath quick={["Fig. 1：局域密度重新分布","Fig. 2：全局响应"]} standard={["Eq. 10–14：协方差与慢变探针","Fig. 3：制备右态"]} deep={["Supplement IV–VI：相似变换与多体度规","Supplement VII–IX：QWZ 与线性响应","推导高斯探针的符号变化"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非原图）。
+
+~~~text
+实规范场 → Hall 极化 → 反对称几何
+虚规范场 → 非酉权重变化 → 密度协方差 → 对称几何
+~~~
+
+## Mechanism / theory
+
+取加权密度 Nw = Σr w(r) n(r)。对于归一化右态，可通过非酉权重 exp(λ Nw) 理解小扰动。对与 Nw 对易的 O，求归一化期望的导数得到：
+
+~~~text
+d〈O〉R / dλ = 2 Cov(O, Nw)  （λ=0）
+d〈Nw〉R / dλ = 2 Var(Nw)
+~~~
+
+慢变 w 的局部响应由密度关联的二阶空间矩决定。粒子数守恒消去零阶项，对称性消去一阶项，二阶项给出（Eq. 14）：
+
+~~~text
+κ = λ grad w
+δn ≈ −2 gbar_ab ∂a κ^b
+∂Pa / ∂κb = 2 gbar_ab
+~~~
+
+各向同性时 δn 与高斯窗口的 Laplacian 成正比（符号相反）。这与普通实规范场的拓扑响应构成互补。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.07854v1)：中心密度增加、外围环状减少，节点接近 sqrt(2) σ；观察中心剖面与领先阶关系是否一致。
+- [Fig. 2](https://arxiv.org/html/2612.07854v1)：随着探针变宽，对比非厄米有限差分与 Hermitian 基态方差；注意有限尺寸与大窗口极限。
+- [Fig. 3](https://arxiv.org/html/2612.07854v1)：比较渐进开启和突然开启虚规范场的响应，说明制备右态的重要性。
+
+## Authors report
+
+QWZ 模型数值结果支持上述静态关系；宽高斯窗口极限接近 π tr(gbar)。作者还推导了虚场绝热开启的响应。多体关系来自密度关联，而非独立电子假设。
+
+## AI interpretation
+
+可把这个结果理解为从测量拓扑响应扩展到测量量子几何。对二维材料实验而言，重要问题是能否实现可控的非互易跃迁、制备目标右态并进行密度成像；并非现成 Hall bar 即可测量。
+
+## Caveats
+
+局域公式使用慢变场与弱扰动近似，需控制关联长度、有限尺寸和边界。右态归一化期望不同于双正交期望；虚纯规范场在可作相似变换的边界条件下不改变能谱。论文为理论和数值，不是实验验证。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2025",title:"FIRST — Onishi & Fu: Quantum weight",why:"多体结构因子与量子几何",url:"https://doi.org/10.1103/PhysRevResearch.7.023158"},
+{year:"1982",title:"Středa: Theory of quantised Hall conductivity in two dimensions",why:"静态 Hall 密度响应",url:"https://doi.org/10.1088/0022-3719/15/22/005"},
+{year:"1996",title:"Hatano & Nelson: Localization Transitions in Non-Hermitian Quantum Mechanics",why:"虚矢势和非厄米变换",url:"https://doi.org/10.1103/PhysRevLett.77.570"}
+]} />
+
+## Reading checklist
+
+- [ ] 从归一化右态推导协方差公式。
+- [ ] 解释零阶密度响应为何消失。
+- [ ] 区分宽窗口极限与精确协方差关系。
+- [ ] 阅读 Onishi–Fu。
+
+<details>
+<summary>自测：谱不变，为何密度会变？</summary>
+<p>相似变换保持本征值，但非酉变换改变归一化右态中的空间权重；测量右态的密度便可探测变化。</p>
+</details>
+
+## Sources and attribution
+
+[Goldman & Bermond, arXiv v1](https://arxiv.org/html/2612.07854v1)，CC BY 4.0。原图仅链接，未复制或重绘定量曲线。文本流程为 AI-generated explanatory diagram。历史文献按题录和相关性核查。
