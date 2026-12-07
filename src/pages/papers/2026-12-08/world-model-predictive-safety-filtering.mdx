@@ -1,0 +1,95 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "World Model Predictive Safety Filtering"
+authors: "Madison Bland, Albert Lin, Joseph Bruno, Somil Bansal, Jaime Fernández Fisac"
+date: "2026-12-08"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.06735"
+notionUrl: "https://app.notion.com/p/42f7dd5567ec8187be95f8f8a29fc2e1"
+summary: "用动作条件化世界模型检验候选动作之后是否仍可恢复至安全状态。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+WMPSF 把世界模型当作运行时预测器，比较主策略动作之后接不同后备行为的结果，以及立即执行后备行为的结果。其价值是可更换后备策略且能检查预测失败过程，而不是只输出一个 critic 分数。阅读范围：v1 主文关键方法、Eq. 3–6、Tables 1/3、Fig. 1/4 和结论；未复现。
+
+<ReadingPath quick={["Fig. 1：预测审核闭环","Fig. 4：模型幻觉导致误放行"]} standard={["Sec. 5：后备策略和干预规则","Tables 1/3：成功、失败和超时"]} deep={["递归安全假设与终端集","硬件世界模型、训练标签与延迟","设计分布外压力测试"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非原图）。
+
+~~~text
+当前观测 + 主策略候选动作
+            ↓
+       动作条件化世界模型
+        ↙             ↘
+  候选 + 后备库       立即执行后备库
+        ↓             ↓
+  轨迹最小裕度，再在后备库取最大
+            ↓
+   比较两种分数 → 放行或干预 → 下一观测
+~~~
+
+## Mechanism / theory
+
+编码器将观测映射到 latent state，动态模型在给定历史动作及候选动作时自回归预测。安全裕度 ℓ 的正负表示预测安全或失败。概念化记分如下（Sec. 5）：
+
+~~~text
+J(plan) = min over predicted times ℓ(t)
+J_nom = max over β J(nominal followed by β)
+J_fallback = max over β J(β from current state)
+~~~
+
+Eq. 6：当 J_nom 低于阈值且 J_fallback 更大时执行最佳后备动作，否则执行 nominal。注意这不是无条件拒绝危险动作的规则：若所有后备预测更差，不能凭空声称存在安全解。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.06735v1)：看清先执行候选再恢复与立即恢复的差别。
+- [Fig. 4](https://arxiv.org/html/2612.06735v1)：同类状态下，手工后备与扩展后备库给出不同预测；学习后备的世界模型幻觉使瓶子消失，从而误放行。
+- [Tables 1 and 3](https://arxiv.org/html/2612.06735v1)：分别比较仿真和实机的 episode outcomes，不能把干预频率当作安全保证。
+
+## Authors report
+
+| Setting | Unfiltered success / failure | WMPSF-H success / failure |
+| --- | --- | --- |
+| Planar car, 1000 scenarios | 14.4% / 85.6% collision | 27.6% / 36.3% collision |
+| Hardware, 27 layouts | 40.7% / 51.9% failure | 66.7% / 25.9% failure |
+
+实机手工后备平均审核时间 0.37 ± 0.11 s（Table 3）；准静态执行在动作块之间保持姿态。增加 learned fallback 并未改善所有结果。
+
+## AI interpretation
+
+对 runtime safety filter 课题，这是一条直接基线：评价未来可恢复性，而非只识别当前碰撞。可以比较同一世界模型使用主策略相机与独立外部视角时的风险判断；同时检验预测幻觉和后备策略覆盖范围。独立最终审核与不确定性阈值是值得研究的扩展，不是本文已验证的结果。
+
+## Caveats
+
+递归安全仅在精确预测和正确裕度、可达安全不变终端集等条件下成立。学习模型仍发生实际安全违反。更丰富的后备库可能使乐观误差被最大化。实机样本仅 27 个布局，且准静态设置不能证明高速动态可用。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2024",title:"FIRST — Hsu, Hu & Fisac: The Safety Filter",why:"统一模块化安全过滤框架",url:"https://doi.org/10.1146/annurev-control-071723-102940"},
+{year:"2021",title:"Wabersich & Zeilinger: A predictive safety filter",why:"预测恢复与终端约束",url:"https://doi.org/10.1016/j.automatica.2021.109597"},
+{year:"2025",title:"V-JEPA 2",why:"动作条件化潜空间预测",url:"https://arxiv.org/abs/2506.09985"}
+]} />
+
+## Reading checklist
+
+- [ ] 推导 min-over-time / max-over-fallback 的意义。
+- [ ] 对比两种后备方案，检查全部方案不安全时的规则。
+- [ ] 解释 Fig. 4 为什么扩展后备库反而可能降低安全性。
+- [ ] 读 Hsu 等综述并列出复现所需模型、标签和数据。
+
+<details>
+<summary>自测：为什么更多的 fallback 不一定更安全？</summary>
+<p>精确模型下增加候选可以扩展可行集合；学习模型下，对许多有误差的预测取最大值也可能选择最乐观的错误预测。</p>
+</details>
+
+## Sources and attribution
+
+[Bland et al., arXiv v1](https://arxiv.org/html/2612.06735v1)，CC BY 4.0。原图仅链接，未复制或重绘数据；流程为 AI-generated explanatory diagram。历史文献以题录和相关性核查。
