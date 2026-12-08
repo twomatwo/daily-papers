@@ -1,0 +1,90 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "SEER: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models"
+authors: "Jiaqian Zhu, Yang Zhang"
+date: "2026-12-09"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.09158"
+notionUrl: "https://app.notion.com/p/4307dd5567ec81b4b82bd6d0e11d59f3"
+summary: "冻结机器人基础模型，通过状态估计、事件触发和带预测误差裕度的安全过滤减少高层重复规划。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+周期性询问高层规划器，可能得到大量重复子目标，而感知噪声还会造成提前宣布子目标完成。SEER 将状态估计与事件触发引入冻结的高层规划和低层执行之间，并对候选动作块施加考虑预测不确定性的安全裕度。本文是仿真评估，不是动态实机安全认证。阅读范围：arXiv v1 关键正文、图注、定理、实验表格与限制；未复现。
+
+<ReadingPath quick={["Fig. 2：架构","Fig. 3：事件触发与时间线","主要实验结果"]} standard={["Eq. 1–3：状态估计与触发条件","Proposition 3：安全裕度校准","Tables 2/5/8 与消融"]} deep={["NIS 阈值与多重触发","校准数据的交换性与自适应选择","episodic memory 和真实系统延迟"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非论文原图）。高层规划只有事件发生才重新调用；动作过滤每个候选块都执行。
+
+<svg viewBox="0 0 600 330" role="img" aria-label="Observation to state estimator to event detector and planner; low level policy to safety filter and execution." style={{maxWidth:"100%",height:"auto"}}>
+  <g fill="#eef2ff" stroke="#6578b8"><rect x="180" y="10" width="240" height="42" rx="8"/><rect x="180" y="75" width="240" height="42" rx="8"/><rect x="30" y="144" width="240" height="48" rx="8"/><rect x="330" y="144" width="240" height="48" rx="8"/><rect x="180" y="224" width="240" height="44" rx="8"/></g>
+  <rect x="180" y="287" width="240" height="35" rx="8" fill="#ecfdf5" stroke="#34936f"/>
+  <g fill="#1e293b" fontSize="15" textAnchor="middle"><text x="300" y="36">Observation</text><text x="300" y="102">State estimate + uncertainty</text><text x="150" y="164">Event detector</text><text x="150" y="181">→ planner if triggered</text><text x="450" y="164">Frozen low-level policy</text><text x="450" y="181">→ action chunk</text><text x="300" y="250">Predictive safety filter</text><text x="300" y="310">Execute or fallback</text></g>
+  <g stroke="#64748b" strokeWidth="2" fill="none"><path d="M300 52 V75 M300 117 V130 H150 V144 M300 130 H450 V144 M270 168 H330 M450 192 V208 H300 V224 M300 268 V287"/></g>
+</svg>
+
+## Mechanism / theory
+
+Kalman innovation：预测观测与实际观测的差。创新协方差 S 将各方向的不确定性归一化。
+
+~~~text
+ν = y − H x_pred
+NIS = νᵀ S⁻¹ ν
+~~~
+
+在理想线性 Gaussian 条件下 NIS 可与卡方阈值比较；它是观测异常指标而非碰撞概率。触发逻辑综合目标达到、先前目标回退、超时与异常创新。高层规划器确认后才切换子目标。记忆保存已经验证的谓词变化。
+
+安全过滤关注整个预测动作块：
+
+~~~text
+Ψ(xhat(t)) ≥ L_Ψ qhat b(t)   for all t in the chunk
+~~~
+
+Ψ 是预测状态的安全裕度；L_Ψ 对应安全函数的 Lipschitz 上界，qhat 是校准误差倍率，b(t) 是随时间的误差尺度。如果实际预测误差被该预算覆盖，Lipschitz 条件意味着真实安全裕度非负。否则执行截断、重采样、投影或停止等后备处理。
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.09158v1)：冻结模型、状态估计器、事件触发、记忆及安全过滤如何接合。
+- [Fig. 3](https://arxiv.org/html/2612.09158v1)：比较周期规划和事件触发；关注何时真正改变子目标。
+- [Fig. 4](https://arxiv.org/html/2612.09158v1)：比较成功率与规划开销；注意 benchmark 和消融设置。
+- [Fig. 5](https://arxiv.org/html/2612.09158v1)：示例轨迹，观察状态异常、重规划与后备处理的对应关系。
+
+## Authors report
+
+在周期规划分析中，27,744 次调用的 98.8% 重复子目标；326 次成功检测中 241 次是假阳性。LIBERO 成功率 11%→21.5%，平均规划调用 138.7→22.8（约 6.1 倍减少）；RoboMME 7.2%→15.8%。这些是指定实验结果，绝对任务成功率仍较低。
+
+## AI interpretation
+
+事件触发可以减少计算浪费，但它不能自行解决异步结果陈旧的问题。真正动态环境中需要对高层指令绑定 state version、action ID、deadline，并在返回时独立重新验证。与 World Model Predictive Safety Filtering 相比，此处额外值得研究的是何时调用高层模型以及状态估计误差的传递。
+
+## Caveats
+
+Proposition 3 使用交换性假设校准误差，边际覆盖率不是所有时刻、所有自适应轨迹的无条件安全保证。部分实验基于仿真状态加噪；真实外部多视角状态估计、延迟尾部、陈旧指令与持续动态障碍仍需单独验证。不能以测试中未进入 keep-out zone 证明全域零风险。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2024",title:"FIRST — Hsu, Hu & Fisac: The Safety Filter: A Unified View",why:"预测安全过滤、可恢复性与运行时保障",url:"https://doi.org/10.1146/annurev-control-071723-102940"},
+{year:"1960",title:"Kalman: A New Approach to Linear Filtering and Prediction Problems",why:"状态估计、创新与协方差基础",url:"https://doi.org/10.1115/1.3662552"},
+{year:"2026",title:"StreamVLA",why:"流式机器人基础模型与运行时调度背景",url:"https://arxiv.org/abs/2602.01100"}
+]} />
+
+## Reading checklist
+
+- [ ] 理解 NIS 何时大、何时小。
+- [ ] 区分事件触发的计算节省和逐块安全过滤。
+- [ ] 推导 Lipschitz 误差裕度与实际安全函数的关系。
+- [ ] 核查校准假设与表格中的观测来源。
+
+<details><summary>自测：估计裕度为 0.10 m，预测位置误差上界为 0.15 m，距离安全函数的 Lipschitz 常数为 1。能否通过这条检查？</summary><p>不能。保守裕度为 −0.05 m，不能凭该预测认证安全。应考虑后备行为或重新核实。这里是 AI 教学例子，不是论文数据。</p></details>
+
+## Sources and attribution
+
+Zhu & Zhang，[arXiv v1](https://arxiv.org/html/2612.09158v1)。原图仅链接，不复制。架构图为 AI-generated explanatory diagram；不重绘论文定量数据。历史文献核查题录及相关性。
