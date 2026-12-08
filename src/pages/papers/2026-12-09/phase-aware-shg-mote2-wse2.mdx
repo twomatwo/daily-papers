@@ -1,0 +1,96 @@
+---
+layout: ../../../layouts/PaperLayout.astro
+title: "Destructive Interference of Second Harmonic Generation in AA-Stacked MoTe₂/WSe₂"
+authors: "Yiduo Wang et al."
+date: "2026-12-09"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://doi.org/10.1103/n2jv-x8j7"
+notionUrl: "https://app.notion.com/p/4307dd5567ec8166a7efca9bc0f34cc5"
+summary: "两层激子共振产生近 π 相差，使常用 800 nm 激发下的 SHG 堆垛判据反转。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+在同种 TMD 双层中，AA 与 AB 常分别对应 SHG 相长、相消。但不同材料的非线性极化率是具有频率依赖相位的复数。本文通过原子分辨电子 ptychography、激子杂化、相位分辨 SHG 和激子计算，证明 MoTe₂/WSe₂ 在近 800 nm 激发下恰好相反。正式发表：PRX 16, 041071，2026-12-08。阅读范围：期刊 PDF 正文、Fig. 1–4 与关键图页；未复现实验。
+
+<ReadingPath quick={["Fig. 1：原子尺度堆垛校准","Fig. 3：相消的波长与相位"]} standard={["Fig. 2：电场调谐的激子杂化","Fig. 3：相干叠加与两光子共振","Fig. 4 / Eq. 2：偏振奇点"]} deep={["GW/BSE 激子计算与有效非线性响应","推导两层 SHG 交叉项和偏振分量","对比旧 QAH 器件的堆垛证据"]} />
+
+## Big picture
+
+AI-generated explanatory diagram；仅画理想振幅矢量，不是原文图或拟合。
+
+<svg viewBox="0 0 600 200" role="img" aria-label="Near AA: two opposite nonlinear polarizations cancel; near AB: the rotation reverses one vector and both add." style={{maxWidth:"100%",height:"auto"}}>
+  <rect x="8" y="8" width="284" height="180" rx="12" fill="#eef2ff"/>
+  <rect x="308" y="8" width="284" height="180" rx="12" fill="#ecfdf5"/>
+  <g fill="#1e293b" fontSize="16" textAnchor="middle"><text x="150" y="36">Near AA: cancellation</text><text x="450" y="36">Near AB: addition</text></g>
+  <g strokeWidth="5" fill="none"><path d="M65 83 H225 l-12 -8 m12 8 l-12 8" stroke="#435db7"/><path d="M225 116 H65 l12 -8 m-12 8 l12 8" stroke="#b76b35"/><path d="M365 83 H525 l-12 -8 m12 8 l-12 8" stroke="#435db7"/><path d="M365 116 H525 l-12 -8 m12 8 l-12 8" stroke="#b76b35"/></g>
+  <g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="150" y="161">P₁ + P₂ ≈ 0</text><text x="450" y="161">P₁ + P₂ ≈ 2P₁</text></g>
+</svg>
+
+相位差来自两层不同的激子共振。晶格旋转 60° 使三重对称的 SHG 振幅变号；这个几何符号与材料本身的相位必须同时考虑。
+
+## Mechanism / theory
+
+设两层沿同一检测通道的复振幅为 A 和 B exp(iΔφ)，A、B 非负。理想共线晶轴近似：
+
+~~~text
+I_AA ∝ A² + B² + 2AB cos Δφ
+I_AB ∝ A² + B² − 2AB cos Δφ
+~~~
+
+当 Δφ 接近 π，且 A≈B，AA 分支被压低。这里不要求材料具有全局反演对称性。强度是振幅模平方，不是单层强度的直接相加。
+
+对于小扭角 α、两层近似等振幅的平行检测通道，论文 Eq. 2 给出：
+
+~~~text
+I_parallel ∝ A² [1 + cos(Δφ)cos(3α)
+                 + cos(6θω)(cos(Δφ)+cos(3α))]
+~~~
+
+在指定分支 Δφ+3α=180° 附近，六重角依赖项变号。圆偏振极限的方位角没有定义；穿越该邻域时观察到快速的方位旋转，不能把它理解为普通晶轴突然转动。
+
+## Key figures
+
+原图均链接至[期刊 PDF](https://journals.aps.org/prx/pdf/10.1103/n2jv-x8j7)，请配合下列图号阅读。
+
+- Fig. 1：比较原子分辨图像及对应局域堆垛，建立独立于 SHG 的基准。先看结构标定再看光学亮暗。
+- Fig. 2：电场调节层间激子能量并出现杂化特征；不同堆垛的反交叉出现在不同场区。不要把拟合耦合值直接推广至所有能量。
+- Fig. 3：比较 AA 与 AB 的 SHG 光谱和石英参考相位；在 1.51–1.61 eV 的泵浦能量范围，AA/AB 强度比低于 5%。关注两光子激子共振及相位反转，而不是单一亮度。
+- Fig. 4：小角样品（约 1°）接近圆偏振，报告椭圆率约 0.91；观测偏振方位旋转接近 90°。将偏振方位与六瓣强度图的 30° 旋转区分。
+
+## Authors report
+
+在指定的近 AA / AB MoTe₂/WSe₂ 器件，SHG 干涉判据相对于惯常同质双层解释反转。两层不同激子共振导致复极化率近反相。相位分辨测量、原子结构与光谱计算支持这一解释。
+
+## AI interpretation
+
+制作异质双层时不应将单一激发波长的 SHG 亮暗直接写成堆垛标签。可先分别获取单层光谱和相位，再用已知堆垛样本校准。对旧 QAH 实验，区分观测到的量子输运现象和依赖结构标定的理论解释。
+
+## Caveats
+
+结论与材料、激发能量、振幅比和环境有关；单层相干叠加在强层间杂化附近并非完整微观理论。本文不是新的 QAH 测量，也不能凭一次光学反转为所有旧样品重新定角。
+
+## Historical Reading Chain
+
+<Timeline items={[
+{year:"2026",title:"FIRST — Stacking-Order-Dependent Electronic Properties of MoTe2/WSe2 Moiré Bilayers",why:"独立原子尺度堆垛校准与电子结构",url:"https://doi.org/10.1021/acs.nanolett.6c02425"},
+{year:"2021",title:"Li et al. — Quantum anomalous Hall effect from intertwined moiré bands",why:"原始 QAH 实验和旧堆垛解释",url:"https://doi.org/10.1038/s41586-021-04171-1"},
+{year:"2019",title:"Wu et al. — Topological Insulators in Twisted Transition Metal Dichalcogenide Homobilayers",why:"莫尔能带拓扑理论背景",url:"https://doi.org/10.1103/PhysRevLett.122.086402"}
+]} />
+
+## Reading checklist
+
+- [ ] 从两个复振幅推导 I_AA 与 I_AB。
+- [ ] 解释为什么材料共振相位可反转堆垛判据。
+- [ ] 区分原子结构证据和光谱证据。
+- [ ] 阅读 Fig. 4 的偏振奇点与旧 QAH 文献。
+
+<details><summary>自测：若相位差为 π，单层 SHG 强度之比为 4:1，理想 AA/AB 强度比是多少？</summary><p>振幅比为 2:1，所以比值为 (2−1)²/(2+1)²=1/9。接近反相仍需振幅相近才能充分相消。</p></details>
+
+## Sources and attribution
+
+Wang et al., [PRX 16, 041071](https://doi.org/10.1103/n2jv-x8j7)，[期刊 PDF](https://journals.aps.org/prx/pdf/10.1103/n2jv-x8j7)，[arXiv](https://arxiv.org/abs/2605.21231)。期刊页面注明 CC BY 4.0，但第三方素材可能另有权利；本页不复制原图。矢量图是 AI-generated explanatory diagram，非定量数据。历史文献核查题录及相关性。
