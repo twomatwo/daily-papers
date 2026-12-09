@@ -1,0 +1,77 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Ideal Limit of Rhombohedral Graphene: Dynamical Skyrmion Lattices and Their Excitations"
+authors: "Tixuan Tan, Patrick J. Ledwith, Trithep Devakul"
+date: "2026-12-10"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://doi.org/10.1103/kyc4-s1yx"
+notionUrl: "https://app.notion.com/p/4317dd5567ec81c197dced09ffb1c976"
+summary: "相互作用稳定层赝自旋 skyrmion 晶格，形成有效磁通与 Chern band。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+相互作用稳定层赝自旋 skyrmion 晶格，形成有效磁通与 Chern band。 作者提出相互作用稳定的层赝自旋晶格及集体激发，并在现实 R5G/hBN 模型中计算 skyrmion vacancy。6×6 torus 中电子数 35，纹理数从 36 降至 35；电子密度差积分为 −1，但缺陷中心反而增密。单一 ν=1 HF 带投影会漏掉纹理重构。 阅读范围：arXiv v2 主文重点段落、Fig. 1/2/4/5/7、附录 D/E；PRX 发表题录。 未独立复现。
+
+<ReadingPath quick={["Fig. 2：纹理","Fig. 7：带电空位"]} standard={["Sec. IV：理想极限","Sec. V：现实模型","Sec. VI–VII：激发"]} deep={["附录 A：接触相互作用","附录 E：绕数和磁通","附录 D/F/G：多带与形变"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非原图）。
+
+<svg viewBox="0 0 600 220" role="img" aria-label="Interaction to Layer texture to Emergent flux to Chern band" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef2ff" stroke="#6578b8"><rect x="150" y="5" width="300" height="38" rx="8"/><rect x="150" y="59" width="300" height="38" rx="8"/><rect x="150" y="113" width="300" height="38" rx="8"/><rect x="150" y="167" width="300" height="38" rx="8"/></g>
+<g stroke="#64748b" strokeWidth="2" fill="none"><path d="M300 43 V59 M300 97 V113 M300 151 V167"/></g>
+<g fill="#1e293b" fontSize="15" textAnchor="middle"><text x="300" y="29">Interaction</text><text x="300" y="83">Layer texture</text><text x="300" y="137">Emergent flux</text><text x="300" y="191">Chern band</text></g>
+</svg>
+
+## Mechanism / theory
+
+双层赝自旋 n(r) 的拓扑密度为：
+
+~~~text
+rho_sk = n · (∂x n × ∂y n) / (4π)
+N_sk = integral rho_sk d²r
+~~~
+
+电子沿空间变化的内部态运动获得 Berry phase。N 层时使用归一化层 spinor 的 projector P；附录 E Eq. 204 将 winding number 与有效磁通量子数联系起来。一个纹理周期的整数绕数对应一个有效磁通量子（采用文中符号约定），并非真实外磁场。Sec. IV.2 的接触相互作用约束决定理想波函数的解析性质。
+
+## Key figures
+
+- [Fig. 1–2](https://arxiv.org/html/2511.07402v2)：对比理想与现实单粒子结构及双层纹理分量；区分预设能带和关联生成的能带。
+- [Fig. 4](https://arxiv.org/html/2511.07402v2)：沿参数路径的动量分布与 trace condition violation，支持 HF 层面的连续性。
+- [Fig. 5](https://arxiv.org/html/2511.07402v2)：TDHF 的两个无隙声子分支及形变模式阶梯。
+- [Fig. 7](https://arxiv.org/html/2511.07402v2)：6×6 晶胞少一个电子时的缺陷计算；纹理缺峰、中心增密与外围减密。
+
+## Authors report
+
+作者提出相互作用稳定的层赝自旋晶格及集体激发，并在现实 R5G/hBN 模型中计算 skyrmion vacancy。6×6 torus 中电子数 35，纹理数从 36 降至 35；电子密度差积分为 −1，但缺陷中心反而增密。单一 ν=1 HF 带投影会漏掉纹理重构。
+
+## AI interpretation
+
+局域电荷成像或可区分普通空穴与带电纹理空位。多带混合不仅改变能量，还可能改变激发的类型。
+
+## Caveats
+
+特殊理想极限与现实 HF/TDHF 模型不能直接代表所有参数或分数填充；有限尺寸、缺陷与近似限制外推。不是实验观测。
+
+## Historical Reading Chain
+
+<Timeline items={[{"year":"2024","title":"FIRST — Dong, Patri & Senthil: Stability of anomalous Hall crystals","why":"关联诱导 Chern band 与竞争相","url":"https://doi.org/10.1103/PhysRevB.110.205130"},{"year":"1993","title":"Sondhi et al.: Skyrmions","why":"量子 Hall 铁磁体的带电纹理","url":"https://doi.org/10.1103/PhysRevB.47.16419"},{"year":"2024","title":"Soejima et al.: Anomalous Hall Crystals II","why":"动量空间几何与 AHC","url":"https://arxiv.org/abs/2403.05522"}]} />
+
+## Reading checklist
+
+- [ ] 区分真实磁场与有效规范场
+- [ ] 解释绕数与磁通
+- [ ] 核查 Fig. 4 的连续性证据
+- [ ] 理解 Fig. 7 的多带混合
+
+<details><summary>移去一个电子必然形成 skyrmion vacancy 吗？</summary><p>不必然。空位需要改变层赝自旋纹理，单带投影可能阻止这种重构；二者总电荷可以相同而局域密度不同。</p></details>
+
+## Sources and attribution
+
+[原论文](https://doi.org/10.1103/kyc4-s1yx) · [预印本正文与 Figure](https://arxiv.org/html/2511.07402v2)。原图仅链接，arXiv perpetual non-exclusive license 不视为图片再利用授权。机制图为 AI-generated explanatory diagram；未重绘论文定量曲线。历史文献核查题录及相关性。
