@@ -1,0 +1,81 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Phycoder: Physical Coding Model via Efficient Reinforcement Learning for Generalizable and Native Robot-Use"
+authors: "Xvyuan Liu, Honglin Zhang, Zhiheng Zheng, et al."
+date: "2026-12-11"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.15470"
+notionUrl: "https://app.notion.com/p/4327dd5567ec814e9a63c416adcaa57e"
+summary: "将物理动作块、执行回执和按状态对齐的信用分配结合，降低原生 robot-use RL 的成本。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+Phycoder 将机器人视为可通过结构化工具控制的环境。固定长度的当前观测与物理执行回执替代不断增长的自由文本记忆；6-DoF waypoint chunk 允许一次调用产生一段动作。SPARK 在同一初态的 rollout 上计算组优势，分支后改变成功与失败尾部的信用分配。论文报告 3.1k H100 等效 GPU 小时，但并非完全受控的成本对比。
+
+<ReadingPath quick={["Fig. 1：接口与闭环","Table 1：任务成绩"]} standard={["Sec. 3：动作、回执、记忆","Eq. 1–2 和 Fig. 3：SPARK","Fig. 4、6：效率与失败分析"]} deep={["分支后的信用分配假设","thought/action 梯度权重","物理安全与时效性独立验证"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非论文原图）。
+
+<svg viewBox="0 0 600 240" role="img" aria-label="Observation and receipt feed policy then waypoint and execution then new receipt" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef2ff" stroke="#6578b8"><rect x="150" y="5" width="300" height="38" rx="8"/><rect x="150" y="59" width="300" height="38" rx="8"/><rect x="150" y="113" width="300" height="38" rx="8"/><rect x="150" y="167" width="300" height="38" rx="8"/></g>
+<g stroke="#64748b" strokeWidth="2" fill="none"><path d="M300 43 V59 M300 97 V113 M300 151 V167 M450 186 H535 V24 H450"/></g>
+<g fill="#1e293b" fontSize="15" textAnchor="middle"><text x="300" y="29">Observation + verified receipt</text><text x="300" y="83">Reasoning model / SPARK training</text><text x="300" y="137">6-DoF waypoint chunk</text><text x="300" y="191">IK + execution + feedback</text></g>
+<text x="505" y="229" fill="#64748b" fontSize="12" textAnchor="middle">Closed loop</text>
+</svg>
+
+## Mechanism / theory
+
+当前 RGB、proprioception 和经过环境执行验证的回执构成固定预算上下文；作者报告测试中 prompt 保持在 14k tokens 以下。结构化 waypoint 由逆运动学与控制器执行，不是直接生成电机命令。
+
+同一初态的 G 条 rollout，二元奖励中 k 条成功，令 p = k/G。Eq. 1 对有奖励差异的组使用标准化优势：
+
+~~~text
+A_i = (R_i − p) / sqrt(p(1 − p))
+R_i ∈ {0,1}
+~~~
+
+例如 G=8、k=2 时，成功轨迹 A≈1.732、失败轨迹 A≈−0.577，组内和为零。这是 AI 教学计算，不是实验结果。分支后的状态已不同，不能简单将所有后续动作视作同一状态的反事实对照。Eq. 2 的 SPARK 设计在失败尾部使用零优势，在成功尾部按长度相关规则分配正向信用；同时对 thought 与 action/memory token 分段加权（名义上各 50%，非实测梯度范数各半）。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.15470v1)：物理 coding 接口和执行回执。
+- [Fig. 3](https://arxiv.org/html/2612.15470v1)：同初态与分支后的信用分配；注意哪些 token 不再受负优势影响。
+- [Fig. 4](https://arxiv.org/html/2612.15470v1)：训练效率比较，区分计算预算与实际耗时。
+- [Fig. 6](https://arxiv.org/html/2612.15470v1)：行为诊断及上下文管理；不要把任务完成当作安全通过。
+
+## Authors report
+
+Table 1 的 LIBERO 40 任务比较：Phycoder 75.0%，PEAR 74.4%；LIBERO-Plus 72.5% 对 62.2%；LIBERO-Long 47.5% 对 53.2%。作者给出的训练预算为 3.1k 对 33k H100 等效 GPU 小时，成功轨迹平均交互轮数 2.89 对 19.7。等效预算按吞吐量换算，不是同硬件同数据的受控消融。
+
+## AI interpretation
+
+对异步 Safety Supervisor，执行回执提供比模型自述更可靠的事实记录。可进一步区分 candidate action、verified execution、verified safety 三种状态；在执行前检查 waypoint 的完整扫掠体积，在执行后更新状态版本。真实执行回执也不意味着动作安全。可对照普通 GRPO、SPARK 和独立 safety-cost advantage，检验失败尾部屏蔽是否掩盖物理危险。
+
+## Caveats
+
+未证实 SPARK 为无偏策略梯度，也未证实在动态障碍物下具有安全保证。交互轮数下降不等于实测推理墙钟时间下降。LIBERO-Long 表现较 PEAR 低；需考虑任务分布、环境和训练设置差异。本文未独立复现。
+
+## Historical Reading Chain
+
+<Timeline items={[{"year":"2026","title":"FIRST — PEAR: Training Reasoning Models in Simulation to Natively Use Real Robots","why":"直接 robot-use RL 基线","url":"https://arxiv.org/abs/2611.18562"},{"year":"2024","title":"DeepSeekMath","why":"GRPO 组优势与 RL 后训练","url":"https://arxiv.org/abs/2402.03300"},{"year":"2023","title":"Diffusion Policy","why":"动作块与闭环执行","url":"https://arxiv.org/abs/2303.04137"}]} />
+
+## Reading checklist
+
+- [ ] 区分工具回执、模型记忆和安全证书
+- [ ] 手算一个混合奖励组的标准化优势
+- [ ] 解释分支后失败尾部为何不再给予负优势
+- [ ] 核对 Table 1 不同任务的胜负与等效预算
+- [ ] 设计独立物理安全评测而非仅使用成功率
+
+<details><summary>如果危险动作最终完成任务，成功奖励是否足以提供正确的安全信用？</summary><p>不一定。二元任务奖励无法区分安全完成与危险完成。独立的物理成本、执行前约束以及安全评测需要单独设计，不能用任务成功率替代。</p></details>
+
+## Sources and attribution
+
+[arXiv v1 正文及原 Figure](https://arxiv.org/html/2612.15470v1)。阅读范围 Sec. 3–4、Eq. 1–2、Table 1、Fig. 1/3/4/6。原图仅链接，未复制或重绘定量数据。机制图为 AI-generated explanatory diagram。历史文献核查题录及相关性。
