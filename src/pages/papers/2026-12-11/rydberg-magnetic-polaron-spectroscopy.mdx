@@ -1,0 +1,77 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Measuring Spectral Functions of Doped Magnets with Rydberg Tweezer Arrays"
+authors: "Romain Martin, Mu Qiao, Ivan Morera, Lukas Homeier, et al."
+date: "2026-12-11"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://doi.org/10.1103/2tlc-bvw4"
+notionUrl: "https://app.notion.com/p/4327dd5567ec8172bffccf807de5d5a9"
+summary: "用局域光移调制实现频率分辨空穴注入，测量受挫磁体的束缚态和局域谱函数。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+import Timeline from '../../../components/Timeline.astro';
+
+## 30 秒摘要
+
+Rydberg 阵列不仅能模拟多体 Hamiltonian，还可以模拟局域谱学探针。利用局域周期光移和全局微波的组合，作者选择性地在指定格点注入空穴，扫描注入能量，观察空穴与磁振子的束缚态及不同晶格的局域态密度。PRX 16, 041074 于 12 月 10 日发表；下面的具体实验数据与方程来自已核查的 arXiv v1，未逐项比对期刊终版。
+
+<ReadingPath quick={["Fig. 1：局域探针","Fig. 3：束缚态"]} standard={["Sec. II–III：有效驱动","Eq. 5：调制","Fig. 3–4：谱与空间关联"]} deep={["Sec. IV–V","弱探针极限和谱函数","长程跃迁、有限尺寸和展宽"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非论文原图）。
+
+<svg viewBox="0 0 600 215" role="img" aria-label="Local modulation and microwave drive lead to site-selective hole injection and spectrum" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef2ff" stroke="#6578b8"><rect x="15" y="8" width="260" height="44" rx="8"/><rect x="325" y="8" width="260" height="44" rx="8"/><rect x="150" y="83" width="300" height="44" rx="8"/><rect x="150" y="159" width="300" height="44" rx="8"/></g>
+<g stroke="#64748b" strokeWidth="2" fill="none"><path d="M145 52 V66 H300 V83 M455 52 V66 H300 M300 127 V159"/></g>
+<g fill="#1e293b" fontSize="15" textAnchor="middle"><text x="145" y="35">Local light-shift modulation</text><text x="455" y="35">Global microwave drive</text><text x="300" y="110">Site-selective hole injection</text><text x="300" y="186">Energy-resolved spectrum</text></g>
+</svg>
+
+## Mechanism / theory
+
+弱驱动下，局域空穴注入谱的示意定义：
+
+~~~text
+A_i(E) = Σ_m |⟨m|h_i†|ψ₀⟩|² δ(E − (E_m − E₀))
+~~~
+
+这里 h_i† 表示产生空穴的局域跃迁算符（教学记号），谱峰由可访问的多体终态及矩阵元决定，并非只由本征能量决定。
+
+两格点示例：|+⟩ = (|h↓⟩ + |↓h⟩)/√2，|−⟩ = (|h↓⟩ − |↓h⟩)/√2。对称全局驱动与反对称态的矩阵元相消；局域注入则同时与两态重叠。局域周期调制产生边带，文中 Eq. 5 的有效驱动与跃迁分别涉及 J₁(κ) 与 J₀(κ)，κ 为调制幅度与频率之比。增强探针可能同时改变被探测系统，所以不能只追求大信号。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2602.17600v1)：两原子对称/反对称谱与局域驱动；注意频率、驱动位置和矩阵元选择规则。
+- [Fig. 3](https://arxiv.org/html/2602.17600v1)：10 格点三角梯形链；比较存在和不存在磁振子的空穴谱，并读空间关联以辨认束缚态与散射态。v1 拟合束缚能 −0.8 ± 0.1 ℏt，对照理论 −0.6 ℏt。
+- [Fig. 4](https://arxiv.org/html/2602.17600v1)：不同二维晶格局域态密度，考虑偶极长程跃迁；谱峰与理想最近邻模型不必一致。
+
+## Authors report
+
+通过局域驱动获取原本被对称性隐藏的谱信息，并在受挫磁体模型中辨识空穴–磁振子束缚态。局域态密度测量扩展到不同阵列几何。
+
+## AI interpretation
+
+与 STM 的共同点是局域跃迁矩阵元和能量分辨，而不是测量装置或电子自由度完全相同。这个方案可把量子模拟器的测量从等时关联扩展到激发谱；莫尔 Hubbard 体系的自旋极化子是特别有价值的对照。
+
+## Caveats
+
+有限尺寸、有限驱动强度、谱线展宽及长程跃迁均需控制。束缚态不是超导配对的直接证据；本文未独立复现，预印本数值不能无核查归给期刊终版。
+
+## Historical Reading Chain
+
+<Timeline items={[{"year":"2024","title":"FIRST — Tao et al.: Observation of spin polarons","why":"受挫莫尔 Hubbard 体系中的实验背景","url":"https://doi.org/10.1038/s41567-024-02434-y"},{"year":"2024","title":"Prichard et al.: Directly imaging spin polarons","why":"超冷原子微观关联成像","url":"https://doi.org/10.1038/s41586-024-07356-6"},{"year":"1985","title":"Tersoff & Hamann: Theory of the scanning tunneling microscope","why":"理解局域谱学与跃迁矩阵元","url":"https://doi.org/10.1103/PhysRevB.31.805"}]} />
+
+## Reading checklist
+
+- [ ] 推导局域和全局驱动的矩阵元差异
+- [ ] 理解 Eq. 5 的边带与跃迁重整化
+- [ ] 比较 Fig. 3 两类谱峰与空间关联
+- [ ] 区分束缚能、跃迁能和展宽
+
+<details><summary>为什么全局驱动看不到反对称态，而局域驱动可以？</summary><p>全局驱动的两条跃迁路径在反对称态上相消；仅在一个格点产生跃迁时，没有第二条等幅路径来抵消矩阵元。因此没有观察到谱峰不意味着不存在该本征态。</p></details>
+
+## Sources and attribution
+
+[PRX 期刊版](https://doi.org/10.1103/2tlc-bvw4) · [预印本正文 v1](https://arxiv.org/html/2602.17600v1)。阅读范围 Sec. II–V、Eq. 5、Fig. 1–4；期刊题录已核实。原 Figure 仅链接，未复制或重绘定量数据。机制图为 AI-generated explanatory diagram。历史文献核查题录或参考文献关系，非逐篇全文。
