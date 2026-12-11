@@ -1,0 +1,75 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "DoS-VLA: Distilling Optimized Safety Policies into Vision-Language-Action Models"
+authors: "Diyuan Hou, Yifan Tang, Zhicheng Li et al."
+date: "2026-12-12"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.17024"
+notionUrl: "https://app.notion.com/p/4337dd5567ec817cbd5dc16b5c26a375"
+summary: "将任务阶段引导的 CBF 教师策略蒸馏到 VLA，改善安全成功率但不等于保证安全。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+将任务阶段引导的 CBF 教师策略蒸馏到 VLA，改善安全成功率但不等于保证安全。
+
+<ReadingPath quick={["Fig. 2：教师与过滤基线","Table 1：分开看 CAR、TSR、SSR"]} standard={["Eq. 5：任务引导 QP","Eq. 6–11：SAC 与事件蒸馏","Fig. 3–6：消融与实机"]} deep={["按任务级别训练协议","核查训练/验证/测试初态混合","信息不对称与独立安全验证"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非论文原图）。
+
+<svg viewBox="0 0 600 240" role="img" aria-label="Teacher with guidance and CBF collects data for student" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef2ff" stroke="#6578b8"><rect x="12" y="9" width="270" height="44" rx="8"/><rect x="318" y="9" width="270" height="44" rx="8"/><rect x="120" y="76" width="360" height="44" rx="8"/><rect x="120" y="140" width="360" height="40" rx="8"/><rect x="120" y="199" width="360" height="35" rx="8"/></g>
+<g stroke="#64748b" fill="none" strokeWidth="2"><path d="M147 53 V65 H300 V76 M453 53 V65 H300 M300 120 V140 M300 180 V199"/></g>
+<g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="147" y="36">Nominal frozen VLA</text><text x="453" y="36">Privileged goal + SAC weight</text><text x="300" y="103">Task-guided CBF-QP teacher</text><text x="300" y="165">Safe successful executed prefixes</text><text x="300" y="221">Event-aware flow matching student</text></g>
+</svg>
+
+## Mechanism / theory
+
+纯 minimum-deviation CBF 可能只让机器人停住。Eq. 5 额外添加阶段目标位移的代价：
+
+~~~text
+min_ξ ||ξ − ξ0||²_W + (λ e / σ²)||Bξ − Δp||²
+subject to cᵀξ + b ≥ 0
+~~~
+
+这里 ξ 是纠正后的动作变量，λ 在 0–1 之间，由 SAC 每动作块选择一次；e 为引导开关。改变 λ 只改变目标函数，不放松 CBF 约束。若约束集非空，则严格凸目标有唯一解。实际安全依赖模型与感知准确性。
+
+蒸馏仅保留成功且无碰撞的 episode，把真正执行的前缀用作监督。Eq. 9 的采样权重为 1 + ηE，其中 E 是发生显著纠正或任务阶段转换的标志。Eq. 10–11 保持通常的 flow matching 速度目标（噪声减去执行动作目标），只重新分配样本权重。
+
+<details><summary>自测：学生为什么可能比教师更容易发生碰撞？</summary>学生只见普通观测，且不再执行特权几何 CBF-QP。学到的条件分布并不等同于教师的可行集合；蒸馏没有继承逐步约束保证。</details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.17024v1)：对比停滞与阶段引导的完成过程。
+- [Fig. 3–4](https://arxiv.org/html/2612.17024v1)：固定权重并非越大越好；单条轨迹中引导与 CBF 修正分别发挥作用。
+- [Fig. 5–6](https://arxiv.org/html/2612.17024v1)：实机定性对比以及事件采样消融。
+
+## Authors report
+
+Table 1 / Fig. 6：学生 SSR 66.94%，教师 64.25%，均匀采样学生 64.50%。教师 CAR 81.06%、TSR 73.00%；学生 CAR 72.94%、TSR 81.00%。SSR 衡量无碰撞且成功的联合事件，并非单独安全性。Fig. 3 指定 Spatial 扫描中自适应权重 SSR 62.50%，最佳测试固定权重 57.50%。
+
+## AI interpretation / caveats
+
+这是一种将运行时纠正知识转移至训练阶段的方法，而不是替代独立 shield 的证据。Table 1 汇总每任务两个级别的 100 个 episode，包含训练、验证和测试初态；各配置分别训练策略。不能把汇总 SSR 当作纯 held-out 跨任务泛化。实机只有两种任务的定性展示；动态障碍和额外感知价值仍需独立验证。建议以冻结测试轨迹、固定 evaluator 和相同预算分离任务引导、几何过滤、蒸馏三部分。
+
+## Historical Reading Chain
+
+- **FIRST** — [VLSA (2025 preprint)](https://arxiv.org/abs/2512.11891)：安全约束层与 SafeLIBERO。
+- [Ames et al. (2017), Control barrier function based quadratic programs](https://doi.org/10.1109/TAC.2016.2638961)：QP 安全控制理论。
+- [π₀ (2024)](https://arxiv.org/abs/2410.24164)：flow matching VLA。
+
+## Reading checklist
+
+- [ ] 区分 CAR、TSR、SSR。
+- [ ] 解释 λ 不改变 CBF 约束的原因。
+- [ ] 核查事件采样与普通 flow matching 的关系。
+- [ ] 检查是否有独立 held-out 和动态场景数据。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.17024v1)；核查 Eq. 5–11、Table 1、Sec. 4 及关键图注，未独立复现。原文采用 arXiv perpetual non-exclusive license；原图仅链接，SVG 为 AI-generated explanatory diagram。
