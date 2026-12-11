@@ -1,0 +1,74 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Photogalvanic effect in Ising superconductors"
+authors: "Alex Levchenko"
+date: "2026-12-12"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.15640"
+notionUrl: "https://app.notion.com/p/4337dd5567ec813ca7d0d5ff6d940579"
+summary: "从三角翘曲和面外 Zeeman 场推导二阶光整流，预测随频率变号及展宽敏感的对数增强。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+从三角翘曲和面外 Zeeman 场推导二阶光整流，预测随频率变号及展宽敏感的对数增强。
+
+<ReadingPath quick={["Fig. 4：整流核与频率","Eq. 31：偏振方向"]} standard={["Sec. II：对称性与模型","Eq. 32、40；Fig. 3–4","Sec. IV：可测量性"]} deep={["Keldysh sigma model 与 Eq. 20","Appendix A–C：梯度展开","读出电路、屏蔽及弱场限制"]} />
+
+## Big picture
+
+AI-generated explanatory diagram（非论文原图）。
+
+<svg viewBox="0 0 600 220" role="img" aria-label="Trigonal warping and Zeeman field yield second order response" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef2ff" stroke="#6578b8"><rect x="12" y="10" width="270" height="45" rx="8"/><rect x="318" y="10" width="270" height="45" rx="8"/><rect x="120" y="83" width="360" height="45" rx="8"/><rect x="12" y="157" width="180" height="45" rx="8"/><rect x="210" y="157" width="180" height="45" rx="8"/><rect x="408" y="157" width="180" height="45" rx="8"/></g>
+<g stroke="#64748b" fill="none" strokeWidth="2"><path d="M147 55 V69 H300 V83 M453 55 V69 H300 M300 128 V143 H102 V157 M300 143 V157 M300 143 H498 V157"/></g>
+<g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="147" y="37">Trigonal warping</text><text x="453" y="37">Zeeman + Ising SOC</text><text x="300" y="110">Second-order current tensor</text><text x="102" y="184">DC rectification</text><text x="300" y="184">2ω harmonic</text><text x="498" y="184">Nonreciprocal stiffness</text></g>
+</svg>
+
+## Mechanism / theory
+
+三角晶格允许三阶张量，面外 Zeeman 场打破时间反演。作者在无序单层 TMD 模型中建立 Keldysh 非线性 sigma model，并计算二阶电流。线偏振入射角 φ 时，Eq. 31 的极化因子为：
+
+~~~text
+F = (|Ex|² − |Ey|², −2 Re(Ex Ey*))
+F / |E|² = (cos 2φ, −sin 2φ)
+~~~
+
+因此整流方向角为 −2φ（整体符号由响应核决定）。固定内部场幅度时，改变偏振旋转方向；圆偏振的这个因子为零。静态 Eq. 32 的二阶电流投影至凝聚态动量方向后具有 cos 3φ 的依赖。
+
+<details><summary>自测：φ = 45° 时整流方向是什么？</summary>在正响应核的约定下，F 沿 −y；负响应核则反向。这是公式推导的概念示例，不是测量。</details>
+
+Eq. 40 的整流核含有 −L(ω) ln(Δ/γ) 项。原因是零输出频率使 retarded 与 advanced Green 函数在相同能量相乘；BCS 能隙边缘的奇异性叠加。γ 是有限谱线宽度，不能把理想无展宽发散当成实际无限电流。二次谐波的两个能量相隔 2ω，不出现同一对数项。
+
+## Key figures
+
+- [Fig. 3](https://arxiv.org/html/2612.15640v1)：静态非互易超流响应随温度、Zeeman 能量变化。
+- [Fig. 4](https://arxiv.org/html/2612.15640v1)：频率轴上的整流核变号，以及展宽对结果的影响；标记是 2Δ 阈值。
+- [Fig. 7](https://arxiv.org/html/2612.15640v1)：二次谐波对场和频率的依赖；不要将其与整流奇异性混同。
+
+## Authors report
+
+理论模型中整流核从正静态值变化至负高频值。二次谐波不具有上述对数奇异性。Sec. IV.1 给出内部场 1 V/cm、0.3 THz 下约 10⁻⁶–10⁻⁵ A/m 的整流量级估算，并非实测。
+
+## AI interpretation / caveats
+
+适合与非互易低温输运对照：对称性给出的角度关系可作诊断，但热激发、屏蔽、退配对与读出电路都需控制。理论主要针对特定均匀无序 Ising 超导模型；不能直接推广至任意 TMD 或断言实验已看到变号。固定内部场与固定入射场不同；不能外推低频发散。
+
+## Historical Reading Chain
+
+- **FIRST** — [Xi et al. (2016), Ising pairing in superconducting NbSe2 atomic layers](https://doi.org/10.1038/nphys3538)：Ising 配对背景。
+- [Ando et al. (2020), Observation of superconducting diode effect](https://doi.org/10.1038/s41586-020-2590-4)：非互易超导输运实验。
+
+## Reading checklist
+
+- [ ] 推导 Eq. 31 的偏振关系。
+- [ ] 比较 Fig. 3、4 和 7 的不同响应。
+- [ ] 解释为何有限展宽截断奇异性。
+- [ ] 阅读 Xi 等人的 Ising 配对实验。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.15640v1)；本导读核查上述正文重点、图注、部分附录，并未独立复现。原文采用 arXiv perpetual non-exclusive license；未复制 Figure，SVG 为 AI-generated explanatory diagram。
