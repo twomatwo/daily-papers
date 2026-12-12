@@ -1,0 +1,78 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Visualizing Spin Polarization of an Altermagnet KV₂Se₂O via Spin-Selective Tunneling"
+authors: "Guofei Yang, Chuang Li, Chengwei Wang et al."
+date: "2026-12-13"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2603.21969"
+notionUrl: "https://app.notion.com/p/4337dd5567ec810caf51e806ca2eec0f"
+summary: "通过自旋选择性 STM 的散射干涉对照，探测交错磁体的动量依赖自旋分裂。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+交错磁体可以没有净磁矩，却有动量依赖的自旋分裂。本文比较普通 W 探针和 SmB₆ 纳米线探针的杂质散射图样，利用正交方向的相位差及偏压反转建立表面自旋极化的局域证据。
+
+<ReadingPath quick={["Fig. 3：单杂质对照","Fig. 4：偏压反转"]} standard={["Fig. 1–2：SDW 与散射几何","Fig. 3–4：探针选择性与差分"]} deep={["散射矩阵元和自旋守恒假设","表面层与体材料对称性","阅读同材料 SARPES 前作"]} />
+
+## Big picture
+
+AI-generated explanatory diagram：仅表示对称性，不是测量的 Fermi surface 或 QPI 图。
+
+<svg viewBox="0 0 580 205" role="img" aria-label="Orthogonal momentum sectors with opposite spin and two probe types" style={{maxWidth:"100%",height:"auto"}}>
+<g stroke="#64748b" fill="none"><path d="M20 100 H260 M140 15 V185 M290 100 H325 M325 100 V48 H345 M325 100 V152 H345"/></g>
+<g fill="#5368b3"><ellipse cx="65" cy="100" rx="39" ry="17"/><ellipse cx="215" cy="100" rx="39" ry="17"/></g>
+<g fill="#c17c37"><ellipse cx="140" cy="43" rx="17" ry="28"/><ellipse cx="140" cy="157" rx="17" ry="28"/></g>
+<g fill="#e2e8f0" stroke="#64748b"><rect x="345" y="20" width="225" height="57" rx="8"/><rect x="345" y="122" width="225" height="57" rx="8"/></g>
+<g fontSize="14" textAnchor="middle" fill="#1e293b"><text x="457" y="44">W: spin-summed signal</text><text x="457" y="61">compare x and y</text><text x="457" y="145">SmB₆: spin-sensitive</text><text x="457" y="163">compare +V and −V</text></g>
+<text x="252" y="95" fill="currentColor" fontSize="12">kx</text><text x="146" y="18" fill="currentColor" fontSize="12">ky</text>
+</svg>
+
+## 核心机制
+
+教学用最小模型：自旋分裂可取 Δ(k)=Δ₀(cos kx−cos ky)，令 E_s(k)=ε(k)+sΔ(k)。转动 90° 后 Δ 变号；若 ε 保持旋转对称，则两自旋扇区可彼此交换而总磁矩仍抵消。这个模型是对称性示意，不是材料拟合。
+
+STM 测得的 dI/dV 在简单隧穿近似中与自旋分辨 LDOS 加权和有关。非磁杂质散射使相同能量的 Bloch 态干涉，产生 q=k'−k 的空间振荡。傅里叶变换得到 QPI；散射强度还取决于轨道、探针和散射矩阵元，并不等于直接测得的能带。
+
+论文 Fig. 4 定义旋转差分 D(q)=I(q)−I(Rq)，R 为 90° 旋转。它能突出正交方向对比，而不是单独证明自旋极化；须结合探针对照及偏压依赖。
+
+## Key figures
+
+- [Fig. 1–2 原文](https://arxiv.org/html/2603.21969v1)：先看两探针的谱和 SDW gap，再看 QPI 的 qx、qy 与计算等能线如何对应。注意 q=2k 是特定散射几何的关系。
+- [Fig. 3 原文](https://arxiv.org/html/2603.21969v1#S0.F3)：比较单杂质附近正交线切的周期和相位。两种探针的示例偏压不同，不能把单次对比当成完美控制。
+- [Fig. 4 原文](https://arxiv.org/html/2603.21969v1#S0.F4)：检查旋转差分在正负偏压是否变号，以及 W 探针是否出现相同现象。多杂质分析减少单杂质偶然性。
+
+## Authors report
+
+作者在低温谱中估计 SDW gap 约 40 meV；自旋敏感探针下单杂质正交振荡相位相差约 π，多杂质 QPI 正交差分在偏压反转时变号，普通 W 探针无明确同类对比。
+
+## AI interpretation
+
+自旋分辨 ARPES 能探测动量空间能带，而 STM 可在单畴与缺陷尺度提供互补信息。实验逻辑值得学习：同一个推断由探针、空间与能量多重对照交叉约束。
+
+## Caveats
+
+探针的自旋选择性微观机制仍未完全解析；QPI 不是直接的绝对自旋极化测量。表面层结果不能自动推出体材料的净交错磁性；层间反向排列可能抵消。核查范围为预印本 v1 正文与图注，未逐项比对 PRX 最终版或完整补充材料，未复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Jiang et al., A metallic room-temperature d-wave altermagnet (2025)](https://www.nature.com/articles/s41567-025-02822-y)：同材料磁结构、SARPES 与 SDW 背景。
+2. [Šmejkal, Sinova & Jungwirth (2022)](https://doi.org/10.1103/PhysRevX.12.031042)：非相对论自旋群与旋转交换自旋扇区。
+
+## Reading checklist
+
+- [ ] 能解释零净磁矩为什么不等于无自旋分裂
+- [ ] 区分 k、q 与实空间 LDOS
+- [ ] 理解 W 对照与偏压反转各自排除什么
+- [ ] 区分表面与体材料证据
+
+<details><summary>自测：如果旋转差分不为零，是否足以证明交错磁性？</summary>
+不足。晶格、轨道、杂质和探针各向异性都可能造成差分，需要独立对照与模型支持。
+</details>
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2603.21969v1)；[PRX DOI](https://doi.org/10.1103/jndg-x9tw)（终版直达失败）。原图归原作者所有；仅链接，未复制。SVG 是 AI-generated explanatory diagram，非论文数据。历史前作核查题录与摘要。
