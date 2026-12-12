@@ -1,0 +1,89 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "On-Policy Self Distillation As Automatisation: When and Why Thinking Collapses in Reasoning Models"
+authors: "Tommaso Green, Ava Batchkala, Henry Conklin, Seraphina Goldfarb-Tarrant"
+date: "2026-12-13"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2612.17319"
+notionUrl: "https://app.notion.com/p/4337dd5567ec81d0afdcd5ccc948c514"
+summary: "用努力弹性和可用信息区分合理的推理自动化与过度自动化。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+自蒸馏并不总是损害推理。关键是教师额外看到的上下文如何改变其行为，以及学生是否继承了不再适应困难任务的快捷程序。作者使用上下文控制实验、努力弹性与正确答案的可用信息增益来检验这一解释。
+
+<ReadingPath quick={["Fig. 1：跨域难度","Fig. 6：弹性与信息增益"]} standard={["Eq. 1–2：token-level 蒸馏","Eq. 3–5：上下文与 PVI","Fig. 4–7：长度、难度与强制预算"]} deep={["Sec. 6：安全性与上下文依赖","Appendix C：不同模型与截断控制","复现难度分层及多个种子"]} />
+
+## Big picture
+
+AI-generated explanatory diagram，非论文原图。
+
+<svg viewBox="0 0 580 240" role="img" aria-label="Teacher sees privileged context, student samples without it" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#e2e8f0" stroke="#64748b"><rect x="15" y="10" width="260" height="50" rx="7"/><rect x="305" y="10" width="260" height="50" rx="7"/><rect x="100" y="90" width="380" height="45" rx="7"/><rect x="15" y="178" width="260" height="50" rx="7"/><rect x="305" y="178" width="260" height="50" rx="7"/></g>
+<g stroke="#64748b" strokeWidth="2" fill="none"><path d="M145 60 V75 H290 V90 M435 60 V75 H290 M290 135 V155 H145 V178 M290 155 H435 V178"/></g>
+<g fontSize="14" fill="#1e293b" textAnchor="middle"><text x="145" y="31">Student: problem only</text><text x="145" y="48">samples own trajectory</text><text x="435" y="31">Teacher: problem + context</text><text x="435" y="48">scores same prefixes</text><text x="290" y="117">Token-level distribution matching</text><text x="145" y="199">Efficient reasoning</text><text x="145" y="216">adapts to difficulty</text><text x="435" y="199">Over-automatisation</text><text x="435" y="216">hard tasks lose compute</text></g>
+</svg>
+
+## 核心机制
+
+Eq. 1 的学生在自己生成的前缀上，与同一模型在特权上下文 c 下的 token 分布匹配。逆 KL 的 token 信号可写作：
+
+~~~text
+A_t = log π_teacher(y_t | x,c,y_<t) − log π_student(y_t | x,y_<t)
+~~~
+
+这不是简单模仿一份完整答案；教师在学生已经到达的每个前缀上提供分布信息。教师拥有答案或 rollout，因此不一定需要执行学生本来需要的完整计算。
+
+Eq. 4 使用固定的一次采样推理轨迹，对标准答案逐 token teacher forcing，比较有无上下文的 log₂ probability。Eq. 5 则衡量学生自身推理前缀的增益：
+
+~~~text
+PVI(t) = log₂ pθ(y* | x,z_≤t) − log₂ pθ(y* | x)
+~~~
+
+PVI 是模型相关的可用信息量，不是 Shannon 信息，也不是推理文本忠实度的直接测量。可以为负。
+
+努力弹性是 log 学生长度对 log 基线长度回归的斜率 β。若学生长度 Ls=a Lb^β，则 β=1 时按相同比例缩短，β 小于 1 时随基线长度增加而缩短比例更大。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.17319v1)：训练特权上下文类型与跨域难度；比较同一模型 rollout 与其他模型 rollout，也有截断长度对照。
+- [Fig. 4–5](https://arxiv.org/html/2612.17319v1)：最短路径任务分别改变提示信息密度与无信息 padding。不能把长度变化单独解释为有效信息增加。
+- [Fig. 6](https://arxiv.org/html/2612.17319v1)：教师 PVI、学生弹性及推理逐段信息增益，重点看相近缩短幅度但不同准确率的条件。
+- [Fig. 7–8](https://arxiv.org/html/2612.17319v1)：预算强制实验及上下文依赖的安全性分析。
+
+## Authors report
+
+Qwen3-8B 指定测试中，带 padding 的完整解答训练使学生推理缩短 49%，pass@1 为 94.2%（base 94.0%）；自生成正确 rollout 训练缩短 60%，pass@1 降为 90.6%。两者努力弹性分别为 1.06、0.76（Sec. 5.2）。ZebraLogic XL 的自 rollout 条件准确率显著下降。作者的预算强制实验没有挽回表现，并观察到重复。安全性实验还提示学生可能更易依赖不可信上下文。
+
+## AI interpretation
+
+用三条互补轴评估模型：答案质量、计算量对难度的响应、推理增加的可用答案信息。研究设计上可控制训练 token 预算、rollout 来源与长度，在有独立难度标签的任务上做跨种子测试。
+
+## Caveats
+
+基线生成长度是难度代理，不是客观难度；PVI 会受答案格式、模型概率校准与采样影响。强制继续生成可能自身造成分布偏移。结果不等同于证明模型有主观的努力规避意图，也不说明所有自蒸馏都失效。核查 arXiv v1 Sec. 2–6 的重点正文、公式和图注，未完整逐页审核附录或复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Agarwal et al., On-Policy Distillation of Language Models (2024)](https://arxiv.org/abs/2306.13649)：学生自身序列上的教师反馈。
+2. [Xu et al., A Theory of Usable Information Under Computational Constraints (2020)](https://arxiv.org/abs/2002.10689)：受计算约束的信息度量。
+3. [Ethayarajh et al., Understanding Dataset Difficulty with V-Usable Information (2022)](https://proceedings.mlr.press/v162/ethayarajh22a.html)：样本级 PVI 与难度。
+
+## Reading checklist
+
+- [ ] 区分 OPD、OPSD 与 SFT 的样本来源
+- [ ] 说明 Eq. 4 与 Eq. 5 的条件概率差别
+- [ ] 能解释 β 小于 1 的含义
+- [ ] 区分推理缩短、质量降低与因果机制
+
+<details><summary>自测：两个学生都缩短一半，哪一个更高效？</summary>
+仅凭长度无法判断。应比较难度分层准确率、努力弹性和额外推理的信息增益，并控制任务和训练预算。
+</details>
+
+## Sources and attribution
+
+[原论文 arXiv v1](https://arxiv.org/html/2612.17319v1)。原图仅链接，未复制。SVG 为 AI-generated explanatory diagram，非论文数据；历史文献核查题录与摘要。
