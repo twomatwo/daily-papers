@@ -1,0 +1,90 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Quantum dynamics of repeated Gutzwiller projection"
+authors: "Rui Wang, Elio J. König, Wen-Han Kao"
+date: "2026-12-14"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.17337"
+notionUrl: "https://app.notion.com/p/4347dd5567ec81c99641d5a2c20d1106"
+summary: "周期性占据投影通过局部 singlet filtering 选择 Dicke 态，并产生扩散与异常点。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+在 Hubbard 模型中，单占据通常通过大 U 的能量代价实现。本文改用重复的相干跃迁和单占据后选择。投影门保留 triplet，衰减 singlet，因而在有限开链的固定磁化扇区筛选全对称 Dicke 态。靠近 SWAP 极限还出现振荡与模式依赖 exceptional points。
+
+<ReadingPath quick={["Eq. 12：两格点投影门","Fig. 5：异常点"]} standard={["Sec. II–III：局域门与 Dicke 态","Eq. 38–44：一磁振子谱","Fig. 8–9：扩散标度"]} deep={["Sec. VI：SWAP 轨迹与有限尺寸 crossover","Appendix B：解析谱","Appendix C：ED 与 MPS"]} />
+
+## Big Picture
+
+AI-generated explanatory diagram，非原论文图像。
+
+<svg viewBox="0 0 580 230" role="img" aria-label="Hopping followed by occupancy projection filters spin singlets" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#e2e8f0" stroke="#64748b"><rect x="145" y="8" width="290" height="44" rx="7"/><rect x="145" y="72" width="290" height="44" rx="7"/><rect x="12" y="145" width="266" height="48" rx="7"/><rect x="302" y="145" width="266" height="48" rx="7"/></g>
+<g fill="none" stroke="#64748b" strokeWidth="2"><path d="M290 52 V72 M290 116 V132 H145 V145 M290 132 H435 V145"/></g>
+<g fill="#1e293b" textAnchor="middle" fontSize="15"><text x="290" y="27">Spin-conserving hopping</text><text x="290" y="44">coherent charge fluctuations</text><text x="290" y="99">Single-occupancy postselection</text><text x="145" y="165">Triplet: amplitude 1</text><text x="145" y="182">symmetric spin sector</text><text x="435" y="165">Singlet: amplitude cos(4J)</text><text x="435" y="182">conditional attenuation</text><text x="290" y="217">Repeat on alternating bonds → symmetric Dicke sector</text></g>
+</svg>
+
+## 核心机制 / 公式
+
+Eq. 11–13：两格点的 singlet 可相干跃迁至 doublon–holon 扇区，triplet 不发生该跃迁。投影后：
+
+~~~text
+M = P_triplet + cos(4J) P_singlet
+  = cos²(2J) I + sin²(2J) SWAP
+M† M = P_triplet + cos²(4J) P_singlet
+~~~
+
+J=0 是恒等门，J=π/8 是 triplet 投影，J=π/4 是 SWAP。后两端之间并非普通的实时间 Heisenberg Hamiltonian 演化。对于两格点初态 |↑↓⟩，两种自旋对称性等权，成功概率为 (1+cos²(4J))/2；条件 singlet 权重为 cos²(4J)/(1+cos²(4J))。这是直接由 Eq. 12 得到的教学推导。
+
+<details><summary>自测：J=π/8 时，成功概率与剩余自旋态是什么？</summary><p>成功概率为 1/2，归一化后为对称的 m=0 triplet。丢弃的另一半不是凭空消失，而是未通过单占据测量。</p></details>
+
+对于连通有限开链，每条键都无 singlet 意味着相邻交换不改变波函数，进而所有置换都不改变波函数。在固定 N 个向上自旋扇区，唯一这样的归一化态是 Eq. 22 的 Dicke 态：所有 C(L,N) 个构型等振幅叠加。若初态与该态正交，不能声称它会收敛到 Dicke 态；门保持总自旋对称性。
+
+Eq. 38 是一磁振子模式的二次特征方程，判别式为零时两个本征值及本征矢合并（Eq. 44）。Eq. 64–66 给出长波分支：
+
+~~~text
+D(J) = tan²(2J)
+Γ(q) ≈ D(J) q²
+τ₁ ≈ L² / (π² D(J))
+~~~
+
+固定 J 且 q 足够小时有效；不能在 SWAP 端点直接使用发散的 D 推出瞬时弛豫。
+
+## Key figures
+
+- [Fig. 1、5](https://arxiv.org/html/2612.17337v1)：区分单磁振子异常点阈值和有限尺寸多体振荡 crossover；Fig. 5 检查复特征值的出现顺序。
+- [Fig. 8–9](https://arxiv.org/html/2612.17337v1)：观察 t/L² 和 D(J)t 的长时间数据塌缩；这不是所有初态和所有时间的严格普适律。
+- [Sec. VI](https://arxiv.org/html/2612.17337v1)：在接近 SWAP 的门序列中，区分自旋置换的周期性与 singlet 衰减。
+
+## Authors report
+
+作者推导开链的局域门分解、固定磁化扇区的唯一不衰减态、一磁振子谱和长波扩散常数，并使用 ED/MPS 研究 Néel 初态的条件动力学。靠近 SWAP 点时有限链的周期性结构可在衰减前显现。
+
+## AI interpretation
+
+与 Hubbard 超交换相比，这里是通过测量选择而不是通过能量惩罚建立自旋约束。可以把成功概率、条件纠缠增长与弛豫速度分开，研究状态制备的代价。一个可复现的起点是 L=4、6、8 的 spin-chain 门乘积，不需要先运行大型量子模拟。
+
+## Caveats
+
+后选择并不等于无条件开放系统；必须区分生存概率和归一化 fidelity。有限链、初态重叠及长波条件限制结论。开链分解在有限周期链并非严格等价。核查 arXiv v1 重点正文、公式及图注，未逐项审阅全部附录或独立复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Gutzwiller, Correlation of Electrons in a Narrow s Band (1965)](https://doi.org/10.1103/PhysRev.137.A1726)：关联波函数中的占据约束。
+2. [Dicke, Coherence in Spontaneous Radiation Processes (1954)](https://doi.org/10.1103/PhysRev.93.99)：对称自旋多重态的源头。
+3. [Polaron quantum Zeno effect (2026)](https://arxiv.org/abs/2612.06317)：比较测量诱导动力学，非直接前作。
+
+## Reading checklist
+
+- [ ] 从 singlet–doublon 耦合推导 Eq. 12。
+- [ ] 说明非零初态重叠为何必要。
+- [ ] 区分 EP、扩散与 SWAP crossover。
+- [ ] 计算一个两格点后选择成功概率。
+
+## Sources and attribution
+
+[Wang, König & Kao, arXiv v1](https://arxiv.org/html/2612.17337v1)，CC BY 4.0。原 Figure 仅链接；SVG 为 AI-generated explanatory diagram，公式教学例为解析推导，未复制图像或重绘数据。
