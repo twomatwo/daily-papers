@@ -1,0 +1,90 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "PhysHow: Grounding Procedural Knowledge into Physical Experience"
+authors: "Jieneng Chen, Ruihong Shen, Chengxin Qian, Evans Han, Haowen Zhou, Sean Wu, Joshua B. Tenenbaum, Zhanpeng He, James Zou, Jiajun Wu"
+date: "2026-12-14"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.17324"
+notionUrl: "https://app.notion.com/p/4347dd5567ec8103bdcfca4fa5dc3a4c"
+summary: "把操作指南变成经过正负例验证的仿真任务，让机器人通过实际练习获得可复用知识。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+自然语言指南知道要做什么，却常常不描述接触、姿态、夹持与恢复的细节。PhysHow 让 Coding Agent 建立物理环境和闭环专家，通过可解性与负例检查迭代修正，随后用这些环境训练策略或积累可迁移的操作经验。与生成漂亮场景不同，核心是可执行与可验收。
+
+<ReadingPath quick={["Fig. 2：环境与检查","Table 1：物理有效率"]} standard={["Sec. 3 / Eq. 1–2：形式化","Fig. 4–5：验证与 Agent 测评","Table 3：经验迁移"]} deep={["Sec. 4.4–4.5：VLA 训练和真机","Appendix A/C：环境检查及指标","审计目标和安全谓词独立性"]} />
+
+## Big Picture
+
+AI-generated explanatory diagram，非原论文 Figure。
+
+<svg viewBox="0 0 580 270" role="img" aria-label="Guide to simulated scene, then validate with zero action and expert action" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#e2e8f0" stroke="#64748b"><rect x="155" y="8" width="270" height="38" rx="7"/><rect x="155" y="66" width="270" height="46" rx="7"/><rect x="15" y="142" width="260" height="48" rx="7"/><rect x="305" y="142" width="260" height="48" rx="7"/><rect x="155" y="218" width="270" height="42" rx="7"/></g>
+<g stroke="#64748b" strokeWidth="2" fill="none"><path d="M290 46 V66 M290 112 V127 H145 V142 M290 127 H435 V142 M145 190 V205 H290 V218 M435 190 V205 H290"/><path d="M425 239 H574 V89 H425" strokeDasharray="5 4"/></g>
+<g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="290" y="32">Written procedure</text><text x="290" y="85">Coding agent: scene + expert</text><text x="290" y="102">locked physics interface</text><text x="145" y="161">Negative control</text><text x="145" y="179">zero action must fail</text><text x="435" y="161">Positive control</text><text x="435" y="179">closed-loop expert must pass</text><text x="290" y="243">Accept or revise using evidence</text></g>
+</svg>
+
+## 核心机制 / 公式
+
+作者 Eq. 1 定义任务成功为全程安全谓词 C 与终态目标 G 的逻辑合取：
+
+~~~text
+J(s0, π) = (AND over t of C(st)) AND G(sT)
+~~~
+
+Eq. 2 要求抽样初态稳定、无碰撞，且满足：
+
+~~~text
+J(s0, zero-action) = 0
+J(s0, closed-loop expert) = 1
+~~~
+
+零动作失败排除已经满足目标的平凡任务；专家成功说明至少存在一条可行轨迹。两条都不是独立充分条件：错误目标也可能同时通过正负控制。物理执行接口锁住直接状态写入，将机器人行为限制到控制器与物理引擎允许的交互。
+
+<details><summary>自测：目标已在初态满足，但专家也能完成，是否合格？</summary><p>不合格。零动作也能通过；必须调整任务或初态。即使正负控制都通过，仍需独立验证目标和风险谓词是否符合意图。</p></details>
+
+## Key figures
+
+- [Fig. 2–3](https://arxiv.org/html/2612.17324v1)：场景及物理约束的表示、八类任务分布，区分目标谓词与物理前提。
+- [Fig. 4 / Table 1](https://arxiv.org/html/2612.17324v1)：观察场景生成质量和多场景可解率，不把视觉质量当成物理有效性。
+- [Fig. 5 / Table 2](https://arxiv.org/html/2612.17324v1)：比较完整任务成功和子目标进展，精密装配尤为困难。
+- [Fig. 6–7 / Table 3](https://arxiv.org/html/2612.17324v1)：练习后提取可复用操作经验，注意真机每条件仅五次测试。
+
+## Authors report
+
+| 指标（12 个书面指南） | vanilla Opus | PhysHow / Opus |
+| --- | ---: | ---: |
+| Physics Pass | 58.3% | 91.7% |
+| Invalid outcome rejection | 75.0% | 91.7% |
+| Multi-scene solvability | 30.0% | 91.7% |
+
+Table 1 的同骨干对照；并非 500 个环境全量独立复核。30 个环境、每个三场景的六模型评估，完整任务成功率为 12.2%–28.9%。Table 3 中 12 个未见任务的经验迁移结果分别为 33.3%→41.7% 和 16.7%→33.3%。在四个环境生成 2000 条示范训练 π₀.₅，200 个未见场景平均成功率从零样本 0% 到 14.5%。
+
+## AI interpretation
+
+用于安全 benchmark 时，应把环境生成、物理执行、目标和安全验收隔离。可以先固定外部碰撞与扫掠体积检查，再让研究 Agent 改变障碍物布置或生成新的困难场景。接受标准应同时包含失败负例、可行正例、未见场景复查及独立谓词审查；不要仅由生成环境的 Agent 给自己打分。
+
+## Caveats
+
+抽样专家成功不代表任意初态可解，有限负例也不能证明评估器正确。模拟接触机制与真实硬件存在差异；两项真机任务的小样本结果不能外推为普遍安全性。核查 arXiv v1 Sec. 3–4、Eq. 1–2、Table 1–3 与重点图注，未复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [MimicGen (2023)](https://proceedings.mlr.press/v229/mandlekar23a.html)：自动扩增示范。
+2. [GenSim2 (2024)](https://arxiv.org/abs/2410.03645)：生成仿真任务与专家数据的直接对照。
+3. [Diffusion Policy (2023)](https://arxiv.org/abs/2303.04137)：使用示范训练闭环控制策略。
+
+## Reading checklist
+
+- [ ] 写出任务成功与全程安全的合取。
+- [ ] 解释零动作和闭环专家的正负例。
+- [ ] 区分场景通过率、Agent 成功率、VLA 成功率。
+- [ ] 为自己的一项仿真任务定义独立验收器。
+
+## Sources and attribution
+
+[Chen et al., arXiv v1](https://arxiv.org/html/2612.17324v1)，CC BY 4.0。原图只链接，SVG 为 AI-generated explanatory diagram；表格引用 Table 1 已核实数值，未重绘原始定量曲线。
