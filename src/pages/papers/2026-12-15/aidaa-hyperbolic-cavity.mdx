@@ -1,0 +1,79 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Agentic Probe of Hyperbolic Cavities: From Theory to Experiment"
+authors: "Suheng Xu, Konstantin Pejakovic, Rocco Vitalone et al."
+date: "2026-12-15"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.17752"
+notionUrl: "https://app.notion.com/p/4367dd5567ec81b88714c5417c6be40f"
+summary: "AIDAA 把物理假设、近场光学建模、受限仪器操作和实验验收接成真实科研工作流。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+研究人员提出研究目标和仪器约束，AIDAA 将文献、理论、代码、仪器和分析分工协调，设计 hBN 双曲腔的高度分辨 s-SNOM 实验。最关键的物理结果是频率依赖的近场衰减与极化激元的动量分布相关；最关键的工程结果是通过经验证的高层 Python/MCP 函数开展受监督的真实实验。
+
+<ReadingPath quick={["Fig. 2：实验信号","Fig. 3：人机科研闭环"]} standard={["pp. 3–5：高度依赖与模型","Fig. 2d–f：三张频率高度图","Fig. 3b：审批与证据检查"]} deep={["Fig. 1：反射系数与 PLDOS","补充材料：探针模型和反演（另行获取）","Fig. 4：尚未达到的科研自主性"]} />
+
+## Big Picture
+
+AI-generated explanatory diagram。箭头表示逻辑联系，不是原论文架构图。
+
+<svg viewBox="0 0 580 250" role="img" aria-label="Research question, model, approval, measurement, validation" style={{maxWidth:"100%",height:"auto"}}>
+  <g fill="#e2e8f0" stroke="#64748b"><rect x="150" y="8" width="280" height="36" rx="7"/><rect x="150" y="59" width="280" height="36" rx="7"/><rect x="150" y="110" width="280" height="36" rx="7"/><rect x="150" y="161" width="280" height="36" rx="7"/><rect x="150" y="212" width="280" height="36" rx="7"/></g>
+  <path d="M290 44 V59 M290 95 V110 M290 146 V161 M290 197 V212 M430 230 H560 V77 H430" stroke="#64748b" strokeWidth="2" fill="none"/>
+  <g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="290" y="31">Researcher: scope + validation</text><text x="290" y="82">Agent: literature + theory + model</text><text x="290" y="133">Human approval / instrument limits</text><text x="290" y="184">Python / MCP → real instrument</text><text x="290" y="235">Data integrity + evidence review</text></g>
+</svg>
+
+## 物理机制
+
+在真空中，高面内动量的倏逝场振幅满足：
+
+~~~text
+E(q,z) ∝ exp(−κz),  κ = sqrt(q² − (ω/c)²) ≈ q
+ηρ = −d ln(ρE)/d ln(z)
+~~~
+
+因此距离增大会过滤高动量成分；如果信号是简单幂律，局部对数指数为常数。有限厚度双曲 hBN 包含多阶模式，且靠近 LO 边缘时耗散不可忽略。作者用理论 PLDOS 和有限针尖散射模型建立实验读出之间的联系。实验测量量是散射信号，不是无扰动 PLDOS 的直接读数。
+
+教学计算：若 q=0.02 nm⁻¹，振幅衰减长度为约 50 nm；q=0.005 nm⁻¹ 时为 200 nm。此处是倏逝场公式的假设参数，不是论文拟合或真实测量数据。
+
+<details><summary>自测：如果针尖离开样品后高 q 模式消失得更快，能否直接将散射强度等同于 PLDOS？</summary><p>不能。针尖半径、耦合、振动幅度和背景都会改变测量权重，需要电动力学模型和对照验证。</p></details>
+
+## Key figures
+
+- [Fig. 1，PDF p.7](https://arxiv.org/pdf/2612.17752#page=7)：先看模型的频率—动量色图，再看高度依赖 PLDOS；区分理论计算与实验。
+- [Fig. 2，PDF p.8](https://arxiv.org/pdf/2612.17752#page=8)：d/e/f 分别是理论、模拟散射与实测散射的高度—频率图；观察峰值随高度向低频移动是否一致，不要求不同色标数值相等。
+- [Fig. 3，PDF p.9](https://arxiv.org/pdf/2612.17752#page=9)：重点看硬件授权、数据输出检查、背景扣除、证据审查，而不只是 Agent 数量。
+
+## Authors report
+
+研究使用 68 nm hBN 薄膜；理论计算在上 Reststrahlen band 中给出可延伸至 200 nm 以上的超过十倍增强。实验的近场衰减指数最大值随探针升高向低频移动，作者将其与不同动量模式的垂直衰减及损耗联系起来。Fig. 3 中系统有一个 Orchestrator 和八个专门子 Agent；研究人员保留关键硬件操作与审批。
+
+## AI interpretation
+
+对二维材料 AutoLab 最可借鉴的是仪器接口与科学验收分离：让 Agent 提出扫描计划和参数，确定性服务检查权限、参数边界、设备状态与数据完整性；随后用独立模型和控制实验检验假设。如果迁移至自动寻找 flake，可分别记录识别置信度、显微镜状态、实际定位和人工复核标签，不把成功调用工具等同于正确发现样品。
+
+## Caveats
+
+作者并未展示完全独立于研究人员的课题选择；样品准备、硬件审批及部分安全操作由研究人员承担。尚未使用 PLDOS sum rule 校验，也没有完成充分的竞争假设自动判别。对实验效率的独立人工对照仍值得开展。核查 arXiv v1 PDF 主文 pp.3–6 与 Fig.2–3 原图及图注；完整 Supplementary Notes 未取得，未复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Joulain et al., Definition and measurement of the local density of electromagnetic states close to an interface (2003)](https://doi.org/10.1103/PhysRevB.68.245405)：电磁 LDOS 的定义和测量。
+2. [Dai et al., Tunable phonon polaritons in atomically thin boron nitride (2014)](https://doi.org/10.1126/science.1246833)：hBN 双曲极化激元的经典实验。
+3. [McLeod et al., Model for quantitative tip-enhanced spectroscopy (2014)](https://doi.org/10.1103/PhysRevB.90.085136)：近场探针响应与材料光学性质的定量联系。
+
+## Reading checklist
+
+- [ ] 解释高动量模式为什么更靠近表面。
+- [ ] 区分 PLDOS 与近场散射信号。
+- [ ] 在 Fig. 3 找到研究人员的授权和验收节点。
+- [ ] 为一个自动化实验定义可证伪假设、正负对照和独立验收。
+
+## Sources and attribution
+
+[Xu et al., arXiv v1 PDF](https://arxiv.org/pdf/2612.17752)。原图许可未核实到可公开复用程度，仅链接原文，不复制图片。SVG 为 AI-generated explanatory diagram；公式示例不代表实测数据。
