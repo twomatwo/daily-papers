@@ -1,0 +1,82 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Quantum-geometric fingerprint of superconducting Lifshitz transition"
+authors: "Andreas Sinner, Vladimir Stephanovich, Maciej Lewenstein"
+date: "2026-12-15"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.18186"
+notionUrl: "https://app.notion.com/p/4367dd5567ec81c89f39c88565904e1f"
+summary: "带间配对使超导拓扑边界与正常态 Lifshitz 点分离，并产生量子度规退化轮廓。"
+readingTime: "20–30 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+正常态费米环消失的位置，不一定是超导拓扑改变的位置。作者在 checkerboard Chern band 中保留两带的 BdG 描述，发现带边带内配对消失而带间配对不可忽略；超导转变伴随跃迁量子几何的退化和自旋 Hall 平台变化。
+
+<ReadingPath quick={["Fig. 3：相图","Fig. 4：度规椭圆"]} standard={["Sec. III：两带配对和 M 点质量","Eq. 47：相界","Sec. V、Fig. 5：几何与自旋电导"]} deep={["Sec. IV：低能模型","Sec. VI：量子体积","Appendix D–E：几何与数值计算"]} />
+
+## Big Picture
+
+AI-generated explanatory diagram：正常态与超导态的相界并不重合。下图仅为拓扑关系示意，不是论文计算相图。
+
+<svg viewBox="0 0 580 220" role="img" aria-label="Normal Fermi ring persists across superconducting transition" style={{maxWidth:"100%",height:"auto"}}>
+  <rect x="15" y="48" width="550" height="55" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+  <rect x="15" y="115" width="265" height="55" rx="8" fill="#dbeafe" stroke="#64748b"/>
+  <rect x="280" y="115" width="165" height="55" rx="8" fill="#ffedd5" stroke="#64748b"/>
+  <rect x="445" y="115" width="120" height="55" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+  <g fill="#1e293b" fontSize="14" textAnchor="middle"><text x="230" y="80">Normal-state Fermi ring</text><text x="505" y="80">No ring</text><text x="145" y="139">Chiral BdG phase</text><text x="145" y="157">C = −2</text><text x="362" y="139">Singular metric</text><text x="362" y="157">C = 0</text><text x="505" y="148">C = 0</text><text x="280" y="199">SC boundary</text><text x="445" y="199">Normal boundary</text></g>
+  <path d="M280 108 V180 M445 40 V180" stroke="#475569" strokeDasharray="5 4" fill="none"/>
+</svg>
+
+## 核心机制 / 公式
+
+令正常态质量 λ = kξ² − |Δ₀|。作者在 M 点精确对角化得到：
+
+~~~text
+λSC = sqrt(kξ⁴ + ΔSC²) − |Δ₀|
+phase boundary: (λ + |Δ₀|)² + ΔSC² = Δ₀²
+~~~
+
+在论文考虑的正 kξ² 分支，有限配对使相界移入正常态仍存在费米环的区域。教学例：设 |Δ₀|=1、ΔSC=0.3，则相界 λc=sqrt(0.91)−1≈−0.0461；λ=−0.02 时正常态仍有费米环，但 λSC 已为正。这是直接代入公式所得，不是新模拟。Chern 数符号依作者约定。
+
+对于作者选取的最低 pair-breaking transition（Bogoliubov pair），Fig. 4 中几何椭圆轴长正比于度规本征值的平方根。在退化轮廓，径向本征值为零，切向仍非零；作者定义的该跃迁满足 sqrt(det g)=|Ω₁₂|。不要把此关系推广到任意多带量子度规。
+
+<details><summary>自测：正常态存在费米环，是否足以判断 BdG Chern 数非零？</summary><p>不足。有限带间配对改变相界；还需要判断超导质量和完整 BdG 能隙。</p></details>
+
+## Key figures
+
+- [Fig. 3 / Eq. 47](https://arxiv.org/html/2612.18186v1)：横纵轴是正常态质量（填充代理）和配对幅值，比较解析相界与格点计算；留意两条边界之间的窗口。
+- [Fig. 4](https://arxiv.org/html/2612.18186v1)：对照正负质量两侧，特别观察退化轮廓两侧曲率符号与度规椭圆的方向；原图尺寸归一化，不能直接读出绝对度规。
+- [Fig. 5](https://arxiv.org/html/2612.18186v1)：对比计算的纵向和 Hall 自旋电导、低频平台及吸收阈值，不是电荷输运测量。
+
+## Authors report
+
+在格点模型数值相图中，两条占据 BdG 带的 Chern 数分别为 −2 与 0。退化轮廓只出现在非平庸度规退化的平庸拓扑侧；计算的零温静态自旋 Hall 响应随相界切换。Fig. 4 比较低能近似与完整格点模型，两者得到相同的定性几何结构。
+
+## AI interpretation
+
+这里的研究价值是一个单带投影失效案例。即使单粒子上带与费米能分离，如果带内配对矩阵元在关键动量点为零，带间配对可能决定拓扑转变的位置。研究 moiré 平带超导时，值得比较完整多带模型与投影模型的相界，而不是只比较能量误差。
+
+## Caveats
+
+理论模型具有特定的 checkerboard 对称性、时间反演破缺质量和均匀单态配对假设。没有自洽地建立实际材料配对机制，也没有证明真实材料中一定能测得预测的自旋响应。核查 arXiv v1 Sec. III–VII 关键段落、Eq. 47 与 Fig. 3–5 图注；未独立复现或完整审计附录。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Sun et al., Nearly flatbands with nontrivial topology (2011)](https://doi.org/10.1103/PhysRevLett.106.236803)：棋盘格 Chern band 的模型背景。
+2. [Peotta & Törmä, Superfluidity in topologically nontrivial flat bands (2015)](https://doi.org/10.1038/ncomms9944)：量子几何如何进入平带超流响应。
+3. [Mera & Ozawa, Kähler geometry and Chern insulators (2021)](https://doi.org/10.1103/PhysRevB.104.045104)：度规和曲率之间的几何关系。
+
+## Reading checklist
+
+- [ ] 从 M 点谱理解质量变号。
+- [ ] 用 Eq. 47 解释两条相界之间的窗口。
+- [ ] 区分跃迁量子度规、单粒子能带度规和自旋 Hall 响应。
+- [ ] 判断单带投影的适用条件。
+
+## Sources and attribution
+
+[Sinner et al., arXiv v1](https://arxiv.org/html/2612.18186v1)，CC BY 4.0。仅链接原图。SVG 为 AI-generated explanatory diagram，位置与尺寸仅表示关系；未复制原图或重绘定量曲线。
