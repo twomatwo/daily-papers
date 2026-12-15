@@ -1,0 +1,93 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Bayesian-RUA: Posterior-Guided Epistemic Control Across Robot-Use Agents"
+authors: "Xiaojun Wu, Cehao Yang, Chengjin Xu, Jia Li, Jian Guo"
+date: "2026-12-16"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.22791"
+notionUrl: "https://app.notion.com/p/4377dd5567ec812bb657f879306da112"
+summary: "用故障后验与主动信息获取在执行中选择恢复动作，并将诊断信号用于后训练。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+RUA 动作失败后，重复调用原模型不一定能解决深度偏差、定位错误等系统性问题。Bayesian-RUA 将多视角校准、故障后验与主动探测组合为外部控制模块，再以诊断遥测训练模型。指定 27B-RL 强漂移仿真条件下成功率从 45.8% 提高到 79.2%，但不是所有条件均改善，也未提供实时物理安全保证。
+
+<ReadingPath quick={["Fig. 2：两阶段架构","Table 1：clean、noise、drift 对比"]} standard={["Phase 1：校准与故障假设","Eq. 4–5：后验及干预效用","Fig. 3–4：探测与消融","Phase 2：B-AWR"]} deep={["故障似然及先验敏感性","GP-UCB 与 M-open escalation","配对试验统计与跨 harness 泛化"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 230" role="img" aria-label="Posterior guided robot-use agent feedback loop" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef3fa" stroke="#6483b5"><rect x="12" y="14" width="200" height="68" rx="8"/><rect x="240" y="14" width="200" height="68" rx="8"/><rect x="468" y="14" width="200" height="68" rx="8"/><rect x="240" y="145" width="200" height="68" rx="8"/></g>
+<g fill="#24354c" textAnchor="middle" fontSize="14"><text x="112" y="42">Frozen RUA + tools</text><text x="112" y="61">Observation / execution</text><text x="340" y="42">Bayesian diagnosis</text><text x="340" y="61">Posterior over faults</text><text x="568" y="42">Select intervention</text><text x="568" y="61">Probe / adjust / escalate</text><text x="340" y="173">New evidence</text><text x="340" y="192">Update posterior</text></g>
+<g fill="none" stroke="#6483b5" strokeWidth="2"><path d="M212 48 H239 M232 43 L239 48 L232 53"/><path d="M440 48 H467 M460 43 L467 48 L460 53"/><path d="M568 82 V179 H441 M448 174 L441 179 L448 184"/><path d="M240 179 H112 V83 M107 90 L112 83 L117 90"/></g>
+</svg>
+
+*AI-generated explanatory diagram. 外部诊断反馈的概念简图；不是实际模块时序。*
+
+## Phase 1：外部诊断与主动探测
+
+先用多个视角对深度偏差进行校准。随后根据执行反馈对多个故障假设更新后验，避免无条件重试。Eq. 4 的混合先验与贝叶斯更新可概括为：
+
+~~~text
+P_prior(h) = (1 − η) P_previous(h) + η P_initial(h)
+P(h | evidence) ∝ P_prior(h) P(evidence | h)
+~~~
+
+混合先验允许故障状态随时间变化，避免一次判断锁死。Eq. 5 的干预效用概念形式：
+
+~~~text
+U(a) = E[ΔR | a] + λ I(H; Y_a | P_t) − γ C(a)
+~~~
+
+第一项为预期任务收益；第二项为探测带来的信息增益；第三项为额外时间/操作成本。只有当探测能改变下一步决策且其收益足够时才值得调用。论文还使用 GP-UCB 调整偏移，并在已知假设无法解释观测时升级处理。
+
+<details><summary>自测 1：故障先验 20%，新证据在该故障下出现的似然是其他情况的 4 倍，后验是多少？</summary><p>先验 odds 为 0.2/0.8=0.25，乘 4 后为 1，故后验为 50%。教学算例，不是论文拟合参数。</p></details>
+
+<details><summary>自测 2：探测得到的信息多，就一定应该探测吗？</summary><p>否。还需扣除延迟与动作成本，并考虑信息能否改善任务收益。执行中的硬安全限制应独立满足。</p></details>
+
+## Phase 2：从遥测到训练
+
+B-AWR 利用诊断/恢复阶段的轨迹信息加权训练，并以 KL 约束限制对参考策略的偏移。外部 Phase 1 与后训练 Phase 2 必须分开比较，不能把全部收益归因于模型更新。
+
+## 关键 Figure 与结果
+
+- [原文 Fig. 2](https://arxiv.org/html/2612.22791v1)：追踪校准、诊断、干预与训练之间的数据流。
+- [原文 Table 1 / Fig. 3](https://arxiv.org/html/2612.22791v1)：注意相同模型与同一扰动条件的配对比较；干净条件也要看。
+- [原文 Fig. 4](https://arxiv.org/html/2612.22791v1)：主动探测消融，区分总是探测与 failure-gated probing。9B 中无条件探测损害 clean 成功率约 8.3 个百分点；触发门控恢复 clean 表现。
+
+| Setting | Baseline | Phase 1 | Phase 2 |
+| --- | ---: | ---: | ---: |
+| 27B-RL hard drift | 45.8% | 70.8% | 79.2% |
+| 27B-RL clean | 70.8% | 68.8% | 70.8% |
+| 9B noisy | 58.3% | 52.1% | 56.2% |
+
+*Authors report，Table 1 的选定数值，非独立复现。27B-RL hard drift 为 24 个配对案例；clean 为 48 个。*
+
+## Authors report
+
+作者报告 27B-RL hard drift 的改善以及跨 harness 恢复效果。校准子模块延迟约 37–45 ms；它不是整个 RUA 的端到端时延。报告的 1,992 episodes 是评测规模，不等于每种条件的独立样本数。
+
+## AI interpretation / caveats
+
+值得把物理风险判断与 epistemic fault diagnosis 分开。故障后验回答为什么失败以及应收集什么信息，不保证当前动作的 swept volume 或碰撞安全。实际安全监督系统可在通过实时 shield 后才允许主动探测，并对返回决策检查状态版本、信息年龄及有效期。本文小样本仿真扰动、9B noisy 退化及 RoboCasa 较低绝对成功率限制外推；未验证真实机器人安全认证或最坏情况时延。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Fast-RUA, arXiv:2612.06021](https://arxiv.org/abs/2612.06021)：直接相关 RUA 基线与三维工具使用。
+2. [Srinivas et al., GP-UCB (2010)](https://arxiv.org/abs/0912.3995)：主动信息获取与探索/利用。
+3. [Peng et al., Advantage-Weighted Regression (2019)](https://arxiv.org/abs/1910.00177)：优势加权策略更新背景。
+
+## Reading Checklist
+
+- [ ] 说明校准与故障后验分别解决什么问题。
+- [ ] 能手算贝叶斯更新，解释混合先验的作用。
+- [ ] 分开评估 Phase 1 与 Phase 2 的贡献和失败条件。
+- [ ] 不把 calibration latency 当作全系统延迟。
+- [ ] 为主动探测设计独立的物理安全与 freshness 约束。
+
+## Sources / attribution
+
+[原论文 v1 HTML](https://arxiv.org/html/2612.22791v1)；[摘要与 PDF](https://arxiv.org/abs/2612.22791)。核查 Phase 1/2、Eq. 4–5、Table 1、Fig. 2–4、跨 harness 与局限；未独立复现。原 Figure 仅链接，无复制；机制图为 AI-generated explanatory diagram，表中为明确归属的论文数据，自测为假设算例。
