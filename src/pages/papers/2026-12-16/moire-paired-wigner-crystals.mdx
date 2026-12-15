@@ -1,0 +1,92 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Interplay of moiré confinement and quantum geometry in paired Wigner crystals"
+authors: "Yufei Shen, Evan Sheldon, Dmitry Zverevich, Alex Levchenko, Ilya Esterlis"
+date: "2026-12-16"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.19441"
+notionUrl: "https://app.notion.com/p/4377dd5567ec81498504fd53fd6b25de"
+summary: "蜂窝莫尔势降低局域配对晶体的能量与手性三重态的临界 Berry curvature。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+在低密度电子系统中，库仑排斥通常倾向于形成单电子 Wigner 晶体。本文研究预设的三角配对晶体：两个电子共享一个笼，蜂窝莫尔势与量子几何共同改变相对运动，降低进入手性三重态的临界曲率。它不是超导证据，也没有完成全部竞争基态的能量比较。
+
+<ReadingPath quick={["Abstract + Fig. 1","Fig. 6：配对自旋转变"]} standard={["两电子 cage 近似与 Eq. 11","Fig. 4：莫尔约束","Eq. 15–16：投影密度","Fig. 6：临界曲率"]} deep={["推导质心/相对坐标的 Berry curvature","Appendix A 与数值截断","比较均匀液体、普通 WC 和 paired WC 的能量"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 180" role="img" aria-label="Conceptual sequence from moire confinement to relative orbital angular momentum" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="8" y="20" width="205" height="135" rx="9" fill="#edf3fb" stroke="#6483b5"/>
+<rect x="237" y="20" width="205" height="135" rx="9" fill="#edf3fb" stroke="#6483b5"/>
+<rect x="466" y="20" width="205" height="135" rx="9" fill="#edf3fb" stroke="#6483b5"/>
+<g fill="#24354c" fontSize="14" textAnchor="middle"><text x="110" y="43">Moiré cage</text><text x="339" y="43">Relative motion</text><text x="568" y="43">Quantum geometry</text><text x="110" y="138">Two electrons per cage</text><text x="339" y="138">Repulsion vs confinement</text><text x="568" y="138">Even / odd orbital sector</text></g>
+<polygon points="110,53 142,72 142,107 110,126 78,107 78,72" fill="none" stroke="#6483b5"/>
+<circle cx="96" cy="90" r="7" fill="#d78042"/><circle cx="124" cy="90" r="7" fill="#d78042"/>
+<circle cx="339" cy="89" r="32" fill="none" stroke="#6483b5" strokeWidth="7" strokeOpacity=".45"/>
+<path d="M551 112 Q525 78 565 65 Q603 61 606 94" fill="none" stroke="#d78042" strokeWidth="3"/>
+<path d="M596 86 L606 94 L611 82" fill="none" stroke="#d78042" strokeWidth="3"/>
+<path d="M216 88 H233 M445 88 H462" stroke="#24354c" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram. 概念示意，非论文数值、晶格密度或实际轨迹。*
+
+## 核心机制：先理解两个电子为什么停在有限间距
+
+教学近似：相对坐标 r，约化质量 μ，谐振约束频率 ω₀。忽略动能时，
+
+~~~text
+V(r) = e²/(εr) + μω₀²r²/2
+r₀ = [e²/(εμω₀²)]^(1/3)
+~~~
+
+库仑项倾向增大间距，约束项倾向缩小间距。极小值来自两者导数抵消，而不是裸库仑吸引。有限半径的相对坐标概率分布可形成环；蜂窝势提供六重调制。作者报告两个填充的 r₀ 分别约为相应六边形直径的 85% 与 98%，这是几何匹配的一个线索。
+
+投影到具有均匀 Berry curvature Ω 的能带，论文 Eq. 15–16 包含如下形式：
+
+~~~text
+P exp(i q·r) P = exp(-Ωq²/4) exp(i q·r̃)
+r̃ = r + (Ω/2) ẑ × k
+Ω_relative = 2Ω ; Ω_COM = Ω/2
+~~~
+
+这里采用论文的正曲率与理想几何约定；Gaussian form factor 平滑高动量分量，坐标位移则改变轨道运动。空间交换奇偶性与自旋交换奇偶性相反，因此奇相对角动量对应 spin triplet。不能把单笼轨道简化直接当作整个晶体的自旋序或相干配对。
+
+<details><summary>自测 1：约束频率加倍，经典 r₀ 如何变化？</summary><p>r₀ 乘以 2 的负 2/3 次方，约 0.63；这仅为上述教学近似，不是论文拟合值。</p></details>
+
+<details><summary>自测 2：出现 triplet pair 是否意味着超导？</summary><p>否。局域自旋与轨道配对不保证跨笼的相位相干或超流刚度。</p></details>
+
+## 关键 Figure（链接原图）
+
+- [Fig. 1](https://arxiv.org/html/2612.19441v1#S2.F1)：看相对坐标环形概率分布及蜂窝势调制，而非把它看成实空间单电子轨道。
+- [Fig. 4](https://arxiv.org/html/2612.19441v1#S3.F4)：比较 λ 扫描中变分曲线与 exact diagonalization 点，以及 1/3 和 1/4 填充；注意所比较的是预设 paired WC 的能量。
+- [Fig. 6](https://arxiv.org/html/2612.19441v1#S4.F6)：检查临界曲率随莫尔约束变化，并区分自旋 singlet/triplet 的边界与全局基态相图。若图锚未定位，使用正文 Figure 编号。
+
+## Authors report
+
+- 在所计算的参数范围，1/3 填充的配对晶体能量低于 1/4 的对应结果；ED 与变分趋势相符。
+- 在 r_s = 40、λ = 4 的示例下，作者报告 singlet 到 chiral triplet 的临界 Berry curvature 相对无莫尔势结果降低约 11% (1/3) 与 8% (1/4)。
+
+## AI interpretation / caveats
+
+几何匹配降低局域配对代价，量子几何改变相对轨道扇区；两者可以联合调节局域多电子结构。值得进一步比较非均匀 Berry curvature、非理想 metric、真实 miniband 与多体竞争相的影响。cage 近似与预设晶体结构不能证明 paired WC 是全局基态；局域配对更不能直接推出超导。未独立复现。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Zverevich et al., PRL 137, 036506 (2026)](https://doi.org/10.1103/ksxq-1l4q)：无莫尔势的量子几何配对机制。
+2. [Smith et al., arXiv:2602.16798](https://arxiv.org/abs/2602.16798)：蜂窝势中 paired Wigner crystal 的神经网络 QMC 背景。
+3. [Drummond & Needs, PRL 102, 126402 (2009)](https://doi.org/10.1103/PhysRevLett.102.126402)：二维电子气竞争相及相关能量比较。
+
+## Reading Checklist
+
+- [ ] 能推导 r₀ 的标度，并解释为什么排斥电子可共享一个 cage。
+- [ ] 区分 Fig. 4 的能量比较与 Fig. 6 的轨道/自旋转变。
+- [ ] 从交换对称性解释奇角动量与 triplet。
+- [ ] 写出尚缺哪些竞争相能量、输运或相干性证据。
+
+## Sources / attribution
+
+[原论文 v1 HTML](https://arxiv.org/html/2612.19441v1)；[摘要与 PDF](https://arxiv.org/abs/2612.19441)。核查正文两电子模型、Eq. 11/15–16、Fig. 1/4/6、Appendix A 相关段落，非逐页独立复核。所有原 Figure 仅链接，未复制或改造；SVG 与教学标度示意为 AI-generated explanatory diagram。
