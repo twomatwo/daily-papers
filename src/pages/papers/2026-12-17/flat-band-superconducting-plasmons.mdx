@@ -1,0 +1,90 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Plasmons and quantum geometry in superconducting flat-band systems"
+authors: "Sofia K. Pöntys, Anushree Datta, Andrew J. Millis, Päivi Törmä"
+date: "2026-12-17"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.22678"
+notionUrl: "https://app.notion.com/p/4387dd5567ec819ab813dce7f60a2b3d"
+summary: "几何超流刚度让严格平带超导体支持带内等离激元，有限动量色散则超越静态量子度规。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+严格平坦的正常态能带没有通常的带内速度贡献。进入超导态后，Bloch 波函数的几何结构却能提供非零超流刚度，从而支持带内 plasmon。作者进一步计算自洽的频率和动量依赖电流响应，发现有限动量色散可显著偏离长波平方根规律。这里的证据是理论模型，不是实验测量。
+
+<ReadingPath quick={["Fig. 1–2：孤立平带与超导色散","结论：几何刚度与动态响应"]} standard={["Fig. 2：正常态/超导态对照","密度响应与电流核、介电函数","Fig. 5：带接触模型","适用边界"]} deep={["补充 S1：配对场的自洽响应","S3/S5：有限动量及相位模式","Peotta–Törmä 与最小量子度规"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 158" role="img" aria-label="Flat band geometry to superfluid response to plasmon" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef3fa" stroke="#6483b5"><rect x="10" y="20" width="204" height="94" rx="9"/><rect x="238" y="20" width="204" height="94" rx="9"/><rect x="466" y="20" width="204" height="94" rx="9"/></g>
+<g fill="#24354c" fontSize="14" textAnchor="middle"><text x="112" y="48">Flat band</text><text x="112" y="71">Bloch-state geometry</text><text x="112" y="91">Pairing</text><text x="340" y="48">Finite superfluid weight</text><text x="340" y="71">Dynamical kernel K</text><text x="340" y="91">Self-consistent gap</text><text x="568" y="48">Charge oscillation</text><text x="568" y="71">Coulomb interaction</text><text x="568" y="91">Plasmon pole</text></g>
+<g stroke="#6483b5" fill="none" strokeWidth="2"><path d="M214 67 H237 M230 61 L237 67 L230 73"/><path d="M442 67 H465 M458 61 L465 67 L458 73"/></g>
+<text x="340" y="145" textAnchor="middle" fontSize="13" fill="#64748b">Geometry supplies stiffness; Coulomb interaction converts it into a charge mode.</text>
+</svg>
+
+*AI-generated explanatory diagram；概念机制图，不是论文原 Figure 或数值色散。*
+
+## 核心机制：速度为零不等于刚度为零
+
+普通能带的带内速度来自能量对动量的导数；量子度规则反映本征态在动量空间如何变化。教学定义：
+
+~~~text
+g_ab(k) = Re <∂a u | (1 − |u><u|) | ∂b u>
+~~~
+
+即使色散平坦，后者仍可非零。超导配对与波函数重叠使几何贡献进入超流刚度。作者在补充 S1 强调对矢势求响应时配对场本身也会变化，不能简单冻结 gap。
+
+对于无屏蔽二维 Coulomb 相互作用，采用论文单位，长波纵向介电函数及损失谱为：
+
+~~~text
+v_q = 2π / |q|
+ε_d(q,ω) = 1 − v_q q_a q_b K_ab(q,ω)/(ω+iη)^2
+Loss(q,ω) = −Im[1/ε_d(q,ω)]
+~~~
+
+沿 x 方向，K 在长波低频极限趋向 D_s,xx，于是介电零点满足：
+
+~~~text
+ω_p(q)^2 ≈ 2π q D_s,xx
+~~~
+
+这个推导说明了静态刚度与长波集体模之间的联系。有限 q 时必须求频率依赖的 K(q,ω)；不能把静态量子度规直接当成任意动量的色散。
+
+<details><summary>自测：若 D_s 增至原来四倍，固定小 q 下 plasmon 频率怎样变化？</summary><p>在相同无屏蔽长波模型中增至两倍。若 D_s 为零，此项不产生有限频率。此为解析教学例题，不是论文拟合数据。</p></details>
+
+<details><summary>自测：若将 q 增至原来四倍，是否一定得到两倍频率？</summary><p>只在长波近似及相同刚度适用时成立。有限动量下 K 的依赖、屏蔽和其他模式都会改变结论。</p></details>
+
+## 关键 Figure 导读
+
+- [Fig. 1：孤立 staggered Lieb 模型](https://arxiv.org/html/2612.22678v2) — 先明确平带与其他带之间的隔离，理解这里为何不存在正常态通常的带内 plasmon。
+- [Fig. 2：损失函数与动态响应](https://arxiv.org/html/2612.22678v2) — 比较正常态、超导态以及长波近似和完整计算。注意超导态模式在模型中低于两粒子阈值并趋平；这不是把所有低能集体模都归为 plasmon。
+- [Fig. 5：带接触的四种晶格](https://arxiv.org/html/2612.22678v2) — 看阈值以上谱峰的阻尼及带结构区别。不要将孤立带结果不加区分推广到带接触情形。
+
+## Authors report
+
+作者报告严格平坦能带进入超导态后可以出现带内 plasmon。完整响应的有限 q 色散相对静态刚度近似出现修正；孤立带模型中低于 2Δ 的 plasmon 趋平，另有靠近 gap 的相对相位（Leggett）模式。带接触模型的谱可以在阈值以上受到阻尼。
+
+## AI interpretation / caveats
+
+这是几何刚度的动态观测通道：长波色散可能作为刚度的独立探针，完整色散进一步反映配对场和多带响应。对二维材料实验而言，需要明确栅极屏蔽、介电环境、有限温度、无序、样品尺寸和实际色散。原文是自洽平均场线性响应的模型研究；没有证明所有平带超导样品都能观测到清晰模式。不能仅凭一个峰推断量子度规，也不能将靠近 2Δ 的所有峰视为破对吸收。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Peotta & Törmä, Superfluidity in topologically nontrivial flat bands (2015)](https://doi.org/10.1038/ncomms9944)：量子度规与几何超流刚度。
+2. [Huhtinen et al., Revisiting flat band superconductivity (2022)](https://doi.org/10.1103/PhysRevB.106.014518)：最小量子度规、带接触和自洽响应。
+
+## Reading Checklist
+
+- [ ] 能区分能带速度与 Bloch 态量子度规。
+- [ ] 从介电函数零点推出长波色散。
+- [ ] 比较完整有限 q 核与静态刚度近似。
+- [ ] 区分 plasmon、相对相位模式与破对连续谱。
+- [ ] 解释有栅屏蔽为何可能改变平方根规律。
+
+## Sources / attribution
+
+[原论文 v2 HTML](https://arxiv.org/html/2612.22678v2) · [摘要及 PDF](https://arxiv.org/abs/2612.22678)。核查正文及关键补充章节；未独立复现。原 Figure 仅链接，不复制、裁剪或重绘其数值数据；上图及自测为独立 AI 教学解释。
