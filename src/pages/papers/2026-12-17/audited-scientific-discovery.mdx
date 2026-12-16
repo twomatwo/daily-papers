@@ -1,0 +1,85 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Controlling False Discoveries via Auditing Scientific Agents"
+authors: "Ziang Liu, Ryan Ye, Yuan Sui, Lauren Hyoseo Yoon, Adriane Otopalik, Yisong Yue, Kristin Branson, Jennifer J. Sun"
+date: "2026-12-17"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.23740"
+notionUrl: "https://app.notion.com/p/4387dd5567ec8154b79fc3e44572ebe2"
+summary: "将探索与独立审计隔离，并在候选科研结论上控制多重检验 FDR。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+科研 Agent 能快速搜索大量假设，但在同一数据上反复探索和验证会产生选择偏差。作者将探索与统计审计分开，并采用多重检验控制最终报告中的虚假发现率。指定合成实验中未经审核的虚假发现比例为 18–66%，审计后最高 1.3%。这不是通用科学真理验证器：依赖审计数据独立、统计检验有效与假设定义准确。
+
+<ReadingPath quick={["Fig. 2：假发现风险","独立审计的概念"]} standard={["探索与审计的数据分割","FDR 与 BY 阈值","Table 2、Fig. 4：代价和收益","果蝇研究验证"]} deep={["证明条件和 e-value 方法","Fig. 5：探索产出与审核","可复用 holdout 与 adaptive analysis"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 228" role="img" aria-label="Independent exploration and audit data paths" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef3fa" stroke="#6483b5"><rect x="15" y="20" width="194" height="66" rx="8"/><rect x="245" y="20" width="194" height="66" rx="8"/><rect x="245" y="148" width="194" height="60" rx="8"/><rect x="475" y="85" width="190" height="66" rx="8"/></g>
+<g fill="#24354c" fontSize="14" textAnchor="middle"><text x="112" y="46">Exploration data</text><text x="112" y="65">Agent can inspect</text><text x="342" y="46">Candidate hypotheses</text><text x="342" y="65">Freeze claims</text><text x="342" y="173">Independent audit data</text><text x="342" y="192">Agent cannot tune on it</text><text x="570" y="111">Statistical audit</text><text x="570" y="132">Report passing claims</text></g>
+<g stroke="#6483b5" strokeWidth="2" fill="none"><path d="M209 53 H244 M237 48 L244 53 L237 58"/><path d="M439 53 H453 V104 H474 M467 99 L474 104 L467 109"/><path d="M439 178 H453 V132 H474 M467 127 L474 132 L467 137"/></g>
+</svg>
+
+*AI-generated explanatory diagram；不复用论文 Figure，不代表完整实验实现。*
+
+## 机制：候选发现与正式结论是不同对象
+
+设探索数据为 D_explore，Agent 可自适应选择假设集合 C；审计函数 V 仅在独立的 D_audit 上审核已经固定的候选。
+
+~~~text
+C = A(D_explore)
+R = V_q(C; D_audit)
+FDR = E[V / max(|R|, 1)]
+~~~
+
+V 是最终报告中的假发现数量。FDR 控制的是重复实验意义下的期望比例，并非保证每个单独结论有至少 95% 概率为真。
+
+当候选 p 值存在依赖时，BY step-up 规则：
+
+~~~text
+H_m = 1 + 1/2 + ... + 1/m
+k = max { i : p_(i) ≤ i q / (m H_m) }
+~~~
+
+其中 m 是候选检验数量，p_(i) 是排序后的 p 值。有效零假设 p 值与审计数据隔离是关键；规则不是从任意错误的统计量中制造可信证据。文中也讨论 e-value 相关方案。
+
+<details><summary>自测：100 个真实零假设，每个按 p ≤ 0.05 独立筛选，会期望出现几个假阳性？</summary><p>5 个。单次检验阈值不等同于最终发现集合的 FDR；如果所有假设都为零，至少一个假阳性的概率为 1−0.95^100，约 99.4%。教学算例。</p></details>
+
+<details><summary>自测：Agent 看到 audit 分数后改写假设并反复提交，原保证仍自动成立吗？</summary><p>不能。候选选择已适应审计集，必须重新建立统计有效性，例如保留独立最终集或采用有理论保证的复用机制。</p></details>
+
+## Key Figures
+
+- [Fig. 2 / Table 2](https://arxiv.org/html/2612.23740v1)：区分候选假发现比例、仅独立单项检验及 FDR 校正。五种 Agent 的独立单项检验结果仍有 24.4–49.1% 的假发现比例；BY 审计为 0.4–1.3%。
+- [Fig. 4](https://arxiv.org/html/2612.23740v1)：在相当错误率下比较发现产出。审计不必总是提高真实发现数量；与无审核输出比较时，一些设置损失发现。
+- [Fig. 5](https://arxiv.org/html/2612.23740v1)：分离探索策略自身的收益与审核的收益，防止把两者混为一个性能指标。
+
+## Authors report
+
+指定合成实验的 Agent 原始报告含 18–66% 假发现；审计后最高 1.3%。果蝇神经科学研究中，110 项候选由三名专家盲评；作者报告保留数据上的复现比例 84% vs 51%，专家判断可信比例 57% vs 21%。这些是该实验协议下的结果，不是所有 Agent 自动达到的准确率。
+
+## AI interpretation / caveats
+
+这篇适合用于 Auto Research 的结果验收：Agent 可自由探索训练集、日志或模拟结果，但独立评估者应冻结假设、统计量、数据切分及审核预算。将同一 benchmark 反复用于选择最佳算法、调参和最终宣称，和数据泄漏有共同结构。FDR 不衡量创新价值、因果性、测量偏差或论文写作质量；数据分割降低统计功效，小样本时尤其明显。真实数据上的专家意见及复现指标也不是完整 ground truth。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Benjamini & Yekutieli (2001)](https://doi.org/10.1214/aos/1013699998)：任意依赖条件下的 FDR 控制。
+2. [Benjamini & Hochberg (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)：多重检验基本框架。
+3. [Dwork et al. (2015), The reusable holdout](https://doi.org/10.1126/science.aaa9375)：自适应分析下保留集复用的风险与方法。
+
+## Reading Checklist
+
+- [ ] 区分候选假设、正式报告、FDR 和单项错误率。
+- [ ] 能计算一个简单 BY step-up 例子。
+- [ ] 比较相同 FDR 下真实发现数量。
+- [ ] 理解数据隔离被打破时保证为何失效。
+- [ ] 为自己的实验设计冻结协议和独立审计集。
+
+## Sources / attribution
+
+[原论文 v1 HTML](https://arxiv.org/html/2612.23740v1) · [摘要及 PDF](https://arxiv.org/abs/2612.23740)。已核查主要方法、统计保证、Fig. 2/4/5、Table 2 及真实数据实验。未独立复现或穷尽全部附录。所有论文 Figure 仅链接；机制图与自测为独立 AI 教学内容。
