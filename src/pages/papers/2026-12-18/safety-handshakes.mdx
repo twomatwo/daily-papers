@@ -1,0 +1,82 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Safety Handshakes: Bidirectional Assurances for Hierarchical Embodied Systems"
+authors: "Milan Ganai, Jadelynn Dao, Finley R. Holt, Anushka Verma, John Irvin Alora, Reza Bosagh Zadeh, Clark Barrett, Marco Pavone"
+date: "2026-12-18"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.27056"
+notionUrl: "https://app.notion.com/p/4397dd5567ec812aaa0ee65ee82e0088"
+summary: "利用版本化安全契约与双向运行反馈协调高层语义推理和低层实时安全控制。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+独立运行的高层语义审核与低层控制过滤器未必能有效协作。Safety Handshakes 使用版本化 assume–guarantee 契约，将语义义务转化为可执行约束，并将假设失效、干预和不可行性反馈给上层。作者跨机器人与航空系统进行了实验。保证依赖具体监测、控制与时间预算，而非模型本身可靠。
+
+<ReadingPath quick={["Fig. 3–4：机器人实验","Table I：契约字段"]} standard={["Sec. III：契约与细化","Eq. 3：延迟预算","Sec. V-A：独立与协调 guardian 比较"]} deep={["Appendix E-A：schema","Appendix F：消融","审查条件失效与更新协议"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 250" role="img" aria-label="Safety guardian hierarchy with downward obligations and upward evidence" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef3fa" stroke="#6483b5"><rect x="14" y="14" width="250" height="55" rx="8"/><rect x="14" y="95" width="250" height="55" rx="8"/><rect x="14" y="176" width="250" height="55" rx="8"/><rect x="376" y="14" width="250" height="55" rx="8"/><rect x="376" y="95" width="250" height="55" rx="8"/><rect x="376" y="176" width="250" height="55" rx="8"/></g>
+<g fill="#24354c" fontSize="15" textAnchor="middle"><text x="139" y="45">Semantic planner</text><text x="139" y="126">Motion policy</text><text x="139" y="207">Controller</text><text x="501" y="45">G2: semantic obligations</text><text x="501" y="126">G1: evidence and refinement</text><text x="501" y="207">G0: fast enforcement</text></g>
+<g stroke="#6483b5" strokeWidth="2" fill="none"><path d="M139 69 V95 M133 89 L139 95 L145 89 M139 150 V176 M133 170 L139 176 L145 170 M478 69 V95 M472 89 L478 95 L484 89 M478 150 V176 M472 170 L478 176 L484 170 M524 95 V69 M518 75 L524 69 L530 75 M524 176 V150 M518 156 L524 150 L530 156 M264 42 H376 M264 123 H376 M264 203 H376"/></g>
+</svg>
+
+*AI-generated explanatory diagram；非论文原图，简化了层间接口。*
+
+## Mechanism / theory
+
+契约 C=(A,G)：A 是保证成立依赖的条件，G 是被保护的性质。Definition 1 将契约与时间戳、版本、fallback 组合成 handshake。对满足契约的行为集合 M，在每个时刻有 M 与 A 的交集包含于 G。检测到假设失效时，需要按契约走回退路径，而不是将过期推理继续作为授权。
+
+高层可描述不要把水洒在电脑上，中层将它实例化为几何约束，底层通过 CBF 等机制执行。需要区分 enforced（强制执行）、detected（检测）与 expected（期望）三种保证。
+
+Eq. 3：层级能否负责某个危险取决于最坏反应预算：
+
+~~~text
+check period + monitoring latency + decision
++ communication + actuation + recovery + margin
+≤ time from hazard onset to irrecoverability
+~~~
+
+此外，证据需要覆盖保留的反应窗口。版本化、确认更新及安全细化防止新约束尚未生效时旧约束被撤掉。
+
+<details><summary>自测：假设截止时间 0.20 s，检查及监测 0.04 s、决策通信 0.08 s、执行恢复和裕度 0.10 s，该层能负责吗？</summary>
+
+不能；总计 0.22 s。应由能满足截止时间的快层负责，或重新设计动作及保护条件。此为虚构教学算例，非论文参数。
+
+</details>
+
+## Key Figures
+
+- [Fig. 3](https://arxiv.org/html/2612.27056v1)：比较 16 类操作任务的安全完成与违规，重点看执行期间出现的风险和跨机器人依赖。
+- [Fig. 4](https://arxiv.org/html/2612.27056v1)：检查 Franka 硬件实验的干预延迟与成功/安全权衡；区分快速局部反射与语义义务生效。
+- [Fig. 5](https://arxiv.org/html/2612.27056v1)：多旋翼场景中的通信与过期消融，检查长时间遮挡或通信中断。
+
+## Authors report
+
+ManiSkill 16 类任务共 9120 次试验，Franka FR3 硬件试验 63 次；全研究跨具身系统有超过一万模拟 episode。作者报告协调相较独立 guardian 减少约一个数量级的模拟违规；已知风险上局部停止规则有时优于完整架构。
+
+## AI interpretation / caveats
+
+本工作和三层 Safety Supervisor、freshness gate、语义安全契约有直接重叠。研究重点不宜仅是再组合三个层级，而应测量独立传感器、动态场景、随机通信延迟与可恢复性判据的边际贡献。所有保证都依赖对假设、监测误差、约束可行性和时限的可信建模；语义生成并不自动正确，硬件样本数有限，不能解释为普适零事故保证。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Saoud, Girard & Fribourg, Assume-guarantee contracts for continuous-time systems (2021)](https://doi.org/10.1016/j.automatica.2021.109910)：组合式契约。
+2. [Hsu, Hu & Fisac, The Safety Filter (2024)](https://doi.org/10.1146/annurev-control-071723-102940)：运行时安全控制框架。
+3. [Ames et al., CBF-QP (2017)](https://doi.org/10.1109/TAC.2016.2638961)：底层强制执行。
+
+## Reading Checklist
+
+- [ ] 区分 assumption 与 guarantee，以及三类保证。
+- [ ] 能写出 Eq. 3 的完整反应预算。
+- [ ] 理解旧义务如何在更新过程中保持保护。
+- [ ] 对照 Fig. 3–5，分离独立 guardian 与协调的贡献。
+- [ ] 识别现有课题与该工作的重合及待检验差异。
+
+## Sources and attribution
+
+[arXiv v1 HTML](https://arxiv.org/html/2612.27056v1) · [摘要及 PDF](https://arxiv.org/abs/2612.27056)。核查 Sec. III–VI 重点段落、Eq. 1/3、Table I、Fig. 3–5 图注，未独立复现或逐页审计全部附录。论文标注 CC BY 4.0，本 guide 不复制原图；机制图及自测为独立 AI 教学内容。
