@@ -1,0 +1,79 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Pairing in models of high-Tc superconductivity governed by an emergent resonance"
+authors: "Tizian Blatz, Pit Bermes, Hannah Lange, Ulrich Schollwöck, Fabian Grusdt, Annabelle Bohrdt"
+date: "2026-12-18"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.27230"
+notionUrl: "https://app.notion.com/p/4397dd5567ec813fa18be8548c6e4b3c"
+summary: "两空穴的内部结构由磁极化子与紧束缚 chargon pair 的共振混合组织。"
+readingTime: "20–35 min"
+---
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+Hubbard 与 t-J 模型中的 d-wave 配对可以有不同的内部结构。作者将扩展的磁极化子对与紧束缚的掺杂载流子对视为两个耦合通道，发现 V−4t′ 可以组织从前者到后者的 crossover。主要证据来自双空穴 DMRG，有限掺杂 NQS 提供额外关联证据；尚非真实材料超导机制或 Tc 的证明。
+
+<ReadingPath quick={["Fig. 1：配对尺寸与结合能","Eq. 4：通道重组"]} standard={["模型与参数","Fig. 2：动量结构","Fig. 3–4：自旋关联及有限掺杂"]} deep={["Appendix G/H：控制参数","Appendix I：两通道理论","Appendix K/L：NQS 与有限掺杂"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 170" role="img" aria-label="Two pairing channels coupled by spin fluctuations" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eef3fa" stroke="#6483b5"><rect x="14" y="20" width="240" height="105" rx="8"/><rect x="386" y="20" width="240" height="105" rx="8"/></g>
+<g fill="#24354c" fontSize="15" textAnchor="middle"><text x="134" y="43">Extended (sc) + (sc)</text><text x="506" y="43">Compact (cc)</text><text x="320" y="151">Spin fluctuations couple the two channels</text></g>
+<g stroke="#6483b5" strokeWidth="3" fill="none"><path d="M65 85 L95 75 L119 96 M149 96 L173 75 L203 85"/><path d="M463 85 L484 65 L505 95 L529 65 L549 85"/><path d="M260 68 H380 M373 62 L380 68 L373 74 M380 88 H260 M267 82 L260 88 L267 94"/></g>
+<g fill="#a45d3b"><circle cx="65" cy="85" r="7"/><circle cx="203" cy="85" r="7"/><circle cx="463" cy="85" r="7"/><circle cx="549" cy="85" r="7"/></g>
+</svg>
+
+*AI-generated explanatory diagram；线段表示抽象自旋弦，不是实际波函数或论文 Figure。*
+
+## Mechanism / theory
+
+在反铁磁背景中，单个空穴移动会扰乱自旋构型，可以用 spinon–chargon 复合准粒子描述。两个空穴还可能共享一条自旋弦。Eq. 4 描述两个 (sc) 与一个 (cc) 的重组。开放通道含两极化子连续谱，闭合通道有紧束缚态。
+
+为了理解共振，先采用简化离散双能级（教学模型，不是论文的完整连续谱）：
+
+~~~text
+H = [[0, g], [g, d]]
+E± = (d ± sqrt(d² + 4g²))/2
+w_cc(lower) = (1 − d / sqrt(d² + 4g²))/2
+~~~
+
+d 是闭通道相对能量，g 是耦合；d 过零时下支的成分平滑变化。原文通过更完整的截断弦基底与场论计算结合能，不能直接拿该二能级拟合原文。V−4t′ 是作者得到的主要调谐量，代表性 Hubbard U=8t、t-J J=0.5t。
+
+<details><summary>自测：d 远大于正的 g 时，下支主要是什么？</summary>
+
+开放通道。d=0 时两种成分各一半；d 很负时闭通道占主导。这只是离散教学模型。
+
+</details>
+
+## Key Figures
+
+- [Fig. 1](https://arxiv.org/html/2612.27230v1)：检查平均空穴间距及结合能如何随 V−4t′ 变化，区分 crossover 和真正相变。
+- [Fig. 2](https://arxiv.org/html/2612.27230v1)：比较 Q=(0,0) 与 Q=(0,π) 的配对权重；空穴侧节点附近的贡献与电子侧反节点结构不同。
+- [Fig. 4](https://arxiv.org/html/2612.27230v1)：检查有限掺杂自旋–电荷四点关联，而非直接测量超流刚度。
+
+## Authors report
+
+两模型出现相似内部配对 crossover。两通道理论对两空穴结合能与 DMRG 相符；有限掺杂 NQS 的指定 vanilla Hubbard 设置在约 20% 以下呈扩展对的关联特征，之后主导关联发生改变。
+
+## AI interpretation / caveats
+
+同一种 d-wave 对称性不保证相同的微观配对机制。双空穴结果有助于构造低能有效理论，但不能单独证明有限密度长程相干，也不能由 crossover 推断普适 Tc。关注有限尺寸、边界条件、NQS 变分偏差与竞争相。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Homeier et al., Feshbach hypothesis of high-Tc superconductivity in cuprates (2025)](https://doi.org/10.1038/s41467-024-55549-4)：直接两通道假说。
+2. [Bermes et al., Two-channel physics in a lightly doped antiferromagnetic Mott insulator (2026)](https://arxiv.org/abs/2603.13222)：两空穴谱与避免交叉。
+
+## Reading Checklist
+
+- [ ] 能区分 (sc) 与 (cc)。
+- [ ] 理解 V−4t′ 的模型适用范围。
+- [ ] 比较 Fig. 1–2 的实空间和动量空间信息。
+- [ ] 区分有限掺杂关联与长程超导序。
+
+## Sources and attribution
+
+[arXiv v1 HTML](https://arxiv.org/html/2612.27230v1) · [原论文](https://arxiv.org/abs/2612.27230)。核查主要正文、Eq. 4、Fig. 1/2/4 图注与部分附录；未复现。原论文图仅链接；自制机制图及自测为 AI 教学内容。
