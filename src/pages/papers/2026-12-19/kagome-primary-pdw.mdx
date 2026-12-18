@@ -1,0 +1,83 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Genuine pair density wave order on the kagome lattice"
+authors: "Han-Yang Liu, Da Wang, Ziqiang Wang, Qiang-Hua Wang"
+date: "2026-12-19"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://doi.org/10.1038/s41535-026-00963-8"
+notionUrl: "https://app.notion.com/p/4397dd5567ec8137a1cad8f41abfa1bd"
+summary: "轨道与子晶格选择性如何使有限动量配对成为首要不稳定性。"
+readingTime: "20–40 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+通常 Cooper 对的总动量为零。本文在两轨道 kagome Hubbard 模型中发现，口袋之间的轨道和子晶格选择性改变了局域散射与配对竞争，使有限总动量的键配对成为 FRG 流中最先出现的不稳定性。进一步的平均场计算给出手性三 Q 态。这里的 primary PDW 指它不是预先存在的电荷密度波诱导的次级配对。
+
+<ReadingPath quick={["Fig. 1：费米口袋", "Fig. 3：领先配对模式"]} standard={["模型与局域相互作用", "Fig. 2：裸响应与 FRG", "Fig. 4：平均场与相图"]} deep={["FRG 通道投影与本征模", "三 Q 态的相位选择、能隙与竞争序", "历史文献"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 240" role="img" aria-label="概念流程：轨道子晶格极化改变散射，产生有限动量键配对" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="12" y="38" width="200" height="155" rx="10" fill="#eaf0fa" stroke="#7b94c5"/>
+<rect x="240" y="38" width="200" height="155" rx="10" fill="#f0f2f4" stroke="#9099a6"/>
+<rect x="468" y="38" width="200" height="155" rx="10" fill="#fdf0e4" stroke="#d39150"/>
+<g fontSize="15" textAnchor="middle" fill="#26364b"><text x="112" y="65">Pocket polarization</text><text x="112" y="179">Orbital / sublattice</text><text x="340" y="72">Scattering selection</text><text x="340" y="112">Local channels</text><text x="340" y="136">are suppressed</text><text x="568" y="72">Inter-pocket pairs</text><text x="568" y="112">Finite Q</text><text x="568" y="136">Bond singlet</text><text x="568" y="163">Primary PDW</text></g>
+<circle cx="112" cy="115" r="15" fill="none" stroke="#607fbd" strokeWidth="2"/><circle cx="76" cy="92" r="10" fill="#d39150"/><circle cx="148" cy="92" r="10" fill="#6e9e8a"/><circle cx="112" cy="148" r="10" fill="#607fbd"/>
+<path d="M214 114 H237 M230 108 L237 114 L230 120 M442 114 H465 M458 108 L465 114 L458 120" fill="none" stroke="#53657c" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram — 抽象口袋和选择定则示意，不是原论文费米面、轨道权重或定量数据。*
+
+## 核心机制
+
+普通均匀超导由动量 k 与 -k 的电子组成。对于 PDW，配对电子可写为 k 与 Q-k，总动量 Q 非零。教学用序参量：
+
+~~~text
+Δ(R) = Σ_i Δ_i exp(i M_i · R)
+~~~
+
+在 kagome 的三条 M 波矢下，调制可与 2×2 超胞相容。不同 Δ_i 的相对相位可以导致手性组合；有限动量配对本身并不必然破坏时间反演。
+
+这里最值得注意的是裸粒子-粒子响应仍在 Γ 最大，而真正的领先不稳定性要看相互作用重整化后的 FRG 顶角。子晶格、轨道结构压低部分局域散射，改变零动量配对与跨口袋键配对之间的竞争。不能仅凭 nesting 或裸 susceptibility 就宣称 PDW 胜出。
+
+## 关键 Figures
+
+原图仅链接，不复制、裁剪或重绘定量结果。
+
+- [Fig. 1（v1 正文）](https://arxiv.org/html/2604.03531v1)：查看 Γ 空穴口袋及三个 M 电子口袋，并比较轨道和子晶格权重。区别口袋所在的单粒子动量与 Cooper 对总动量。
+- [Fig. 2（v1 正文）](https://arxiv.org/html/2604.03531v1)：对照裸响应及 FRG 流。关注哪一通道先达到不稳定性，而不是只看裸峰。
+- [Fig. 3（v1 正文）](https://arxiv.org/html/2604.03531v1)：查找三个有限 Q 配对本征模式及键结构。
+- [Fig. 4（v1 正文）](https://arxiv.org/html/2604.03531v1)：阅读平均场三 Q 组合、能谱及相图，区分领先不稳定性与低温稳定序的推断。
+
+## Authors report
+
+作者在指定的两轨道模型及参数中通过 FRG 得到有限 M 动量自旋单态键配对，并以平均场研究手性三 Q 态、各向异性能隙和残余谱权重。这是理论结果，并非真实 kagome 材料的直接观测。
+
+## AI interpretation / caveats
+
+对多轨道莫尔材料的启发：即便普通 Cooper susceptibility 看起来有利于均匀配对，波函数几何和相互作用矩阵元也可能改变竞争结果。primary PDW 不等于不存在任何 CDW；例如不同 PDW 分量的双线性可产生次级密度调制。要验证真实材料，需要独立测量有限动量配对，排除预存 CDW 诱导机制，并检验参数、轨道及近似的稳定性。本文 FRG 与平均场不是对所有参数的严格解。
+
+## Historical Reading Chain
+
+1. **FIRST** — [Wu, Thomale, Raghu (2023)](https://doi.org/10.1103/PhysRevB.108.L081117)：直接阅读 kagome finite-Q 配对相关理论，比较轨道和子晶格选择。
+2. [2025 PDW 相关工作](https://doi.org/10.1038/s41535-025-00808-w)：继续理解有限 Q 配对的模型与竞争序。
+3. [Agterberg et al., The Physics of Pair-Density Waves (2020)](https://doi.org/10.1146/annurev-conmatphys-031119-050711)：建立 PDW、复合有序及对称性的概念框架。
+
+## Reading Checklist
+
+- [ ] 说明单粒子 M 口袋与配对总动量 M 的区别。
+- [ ] 解释为什么裸响应的峰不必等于 FRG 的领先不稳定性。
+- [ ] 区分 primary PDW 和 CDW 诱导的 secondary PDW。
+- [ ] 核对三 Q 手性与平均场假设。
+
+<details>
+<summary>自测：观察到 2×2 密度调制是否足以证明 primary PDW？</summary>
+<p>不够。密度调制可能是独立 CDW，也可能是 PDW 的次级双线性响应。需要确定有限动量配对及其在竞争序中的因果和对称性地位。</p>
+</details>
+
+## Sources and attribution
+
+[期刊版本（2026-12-17）](https://doi.org/10.1038/s41535-026-00963-8) · [arXiv v1 正文与原图](https://arxiv.org/html/2604.03531v1)。本导读核查预印本正文与关键 Figure，未逐项比对期刊终版或独立复现；所有示意均为 AI 教学内容，无原图复制。
