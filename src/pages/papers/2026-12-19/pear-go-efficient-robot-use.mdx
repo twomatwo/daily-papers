@@ -1,0 +1,97 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "PEAR-Go: Learning to Use Robots Efficiently"
+authors: "Zigeng Chen, Zhenxiong Tan, Ruonan Yu, Xinchao Wang"
+date: "2026-12-19"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.29072"
+notionUrl: "https://app.notion.com/p/43a7dd5567ec8140a652d3c3f74fb483"
+summary: "原子任务课程、回合级推理预算及动作中心记忆，让原生 Robot-Use Agent 更高效。"
+readingTime: "20–40 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+传统 RUA 训练仅用任务最终成功的二值奖励，早期成功轨迹稀少，成功后也没有鼓励简洁推理的信号。PEAR-Go 利用示范中间状态构造短任务课程，并仅对超出回合预算的成功推理扣分；部署时删去已完成动作阶段的冗余图像及思考。作者报告 LIBERO 成功率 73.4% 至 76.5%，全历史生成 token 58.8k 至 13.0k。不是实时安全保证。
+
+<ReadingPath quick={["Fig. 2–3：原子课程", "Table 2：成功率与 token"]} standard={["Eq. 2：Thinking Allowance Reward", "Fig. 4–6：奖励与上下文", "Table 3：同模型记忆消融"]} deep={["GRPO 优势处理", "训练课程与示范起始状态", "延迟估算假设及长程任务限制"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 275" role="img" aria-label="原子课程、奖励与部署记忆流程" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eaf0fa" stroke="#7b94c5"><rect x="18" y="22" width="644" height="64" rx="9"/><rect x="18" y="105" width="644" height="64" rx="9"/><rect x="18" y="188" width="644" height="64" rx="9"/></g>
+<g fontSize="16" fill="#26364b" textAnchor="middle"><text x="340" y="46">Atomic curriculum</text><text x="340" y="68">Demo reset states → short RL tasks → full tasks</text><text x="340" y="129">Thinking allowance reward</text><text x="340" y="151">Success reward discounted only beyond each turn budget</text><text x="340" y="212">Action-aware context dropping</text><text x="340" y="234">Keep plan, actions, states and recent reasoning</text></g>
+<path d="M340 87 V103 M334 96 L340 103 L346 96 M340 170 V186 M334 179 L340 186 L346 179" fill="none" stroke="#53657c" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram — 方法结构示意，不是论文原图。*
+
+## 核心机制
+
+### 1. Atomic-task curriculum
+
+在夹爪动作附近切分演示，从中间仿真状态启动 RL，使模型无需先学会完整抓取过程就能练习放置。作者使用的是示范的起始状态，不是对示范动作做行为克隆。40 项任务提供 12,492 个起始状态。初始原子任务成功 rollout 约 12% 到 40%，原子阶段后全任务初始成功率约 32.5%，基础模型约 2%。
+
+### 2. Thinking Allowance Reward (TAR)
+
+Eq. 2 可写为：
+
+~~~text
+E = sum_t max(0, l_t - a_t)
+r = 1 / (1 + E/s)     if success
+r = 0                 if failure
+~~~
+
+l_t 为该轮思考长度，a_t 为允许长度，s 为尺度。第一轮预算 3500、后续 1000 token。预算以下不因长度变化而受罚；也不是对每个动作或回合直接收费。论文对成功样本的优势做非负截断，避免成功的长推理被过度惩罚。
+
+<details>
+<summary>教学算例：首轮 4000、后续两轮 700 与 1300 token，超额是多少？</summary>
+<p>500 + 0 + 300 = 800 token。若仅为教学设定 s=800，成功奖励为 0.5；失败奖励仍为 0。真实尺度与训练结果请查原文。</p>
+</details>
+
+### 3. Action-aware Context Dropping (ACD)
+
+保留首轮计划及动作、状态记录；以最近夹爪动作作为阶段边界，保留当前阶段附近的思考及观测，删减更旧的图像和思考。这样减少输入上下文，而不是减少输出 token 本身。若早期观测涉及持续存在的危险或尚未解除的语义约束，直接删除可能有风险，这需要新的安全实验。
+
+## 关键 Figures 和 Tables
+
+- [Fig. 2–3](https://arxiv.org/html/2612.29072v1)：看课程切分、reset 状态、不同阶段训练曲线。困难任务逐步加入时曲线下降不等于学到的能力消失。
+- [Fig. 4–5](https://arxiv.org/html/2612.29072v1)：对照 TAR 和长度分布，理解奖励如何对超额思考施压。
+- [Fig. 6](https://arxiv.org/html/2612.29072v1)：识别 ACD 哪些历史保留、哪些删除。
+- [Table 2–3](https://arxiv.org/html/2612.29072v1)：比较跨模型结果与同一模型上下文消融。
+
+## Authors report
+
+| 全历史设置 | PEAR | PEAR-Go |
+| --- | ---: | ---: |
+| LIBERO success | 73.4% | 76.5% |
+| LIBERO generated tokens/episode | 58.8k | 13.0k |
+| RoboLab zero-shot success | 20.4% | 26.8% |
+| LIBERO Spatial | 85.6% | 80.0% |
+| LIBERO Long | 53.4% | 52.0% |
+
+同一个 PEAR-Go 加入 ACD 后，LIBERO 上下文 18.5k 至 10.8k，成功率 76.5% 至 76.2%；RoboLab 上下文 72.1k 至 22.3k，成功率 26.8% 至 24.9%。不是所有子任务都改善。
+
+## AI interpretation / caveats
+
+训练计算预算比较涉及 H100 与 B200 的不同硬件，不能仅按 GPU-hour 比例认定相同 FLOPs 或成本。推理延迟的倍数主要是由生成 token 按假定单 token 延迟估算，未完整包含图像编码、prefill、网络、动作执行。TAR 可能偏好分轮避开每轮罚项，ACD 可能遗忘早期危险。本文不是高频 servo policy，也不证明碰撞率下降。建议安全监督实验同时记录回合数、实际端到端 P95/P99 延迟、危险识别及陈旧决策。
+
+## Historical Reading Chain
+
+1. **FIRST** — [PEAR (2026)](https://arxiv.org/abs/2611.18562)：直接前作，比较二值任务奖励及原生机器人推理。
+2. [DeepSeekMath (2024)](https://arxiv.org/abs/2402.03300)：理解 GRPO 组内相对优势。
+3. [LIBERO (2023)](https://arxiv.org/abs/2306.03310)：理解操作任务及泛化评测。
+
+## Reading Checklist
+
+- [ ] 区分示范 reset 状态与示范动作监督。
+- [ ] 手算 TAR，解释允许预算内为何没有长度惩罚。
+- [ ] 对照 Table 2 和 Table 3，区分输出 token 与上下文。
+- [ ] 找出 Spatial 和 Long 的性能回退。
+- [ ] 设计记录真实安全与延迟的独立评测。
+
+## Sources and attribution
+
+[arXiv v1 正文、图表](https://arxiv.org/html/2612.29072v1)。核查正文、Eq. 2、Fig. 2–6、Table 2–3；未独立复现。原图仅链接，流程示意与自测为 AI 教学内容。表格数字转述自作者报告。
