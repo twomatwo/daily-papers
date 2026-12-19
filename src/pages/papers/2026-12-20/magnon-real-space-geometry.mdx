@@ -1,0 +1,86 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Trapping and lensing of magnons from real-space quantum geometry"
+authors: "Giandomenico Palumbo"
+date: "2026-12-20"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.29366"
+notionUrl: "https://app.notion.com/p/43a7dd5567ec81a0ade1c720a91dbbd8"
+summary: "不倾斜磁矩，仅旋转各向异性轴，就能使磁振子的实空间辛量子几何产生吸引或排斥势。"
+readingTime: "20–35 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+传统磁振子几何效应常来自空间变化的磁化方向。本文在共线铁磁体中改为改变局域各向异性轴，使玻色 Bogoliubov 模式的粒子—空穴偏振随位置变化。实空间辛量子度规由此产生几何势；其符号还依赖配对伙伴的色散。方格模型中交错轴允许束缚，而平行轴不允许。
+
+<ReadingPath quick={["Eq. 6：势的符号", "Fig. 1：环形陷阱"]} standard={["玻色 BdG 与局域轴", "Eq. 6、8–10", "Fig. 1(b,c) 与 Eq. 13"]} deep={["Appendix B：格点束缚论证", "有限动量的半经典光线", "历史文献"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 210" role="img" aria-label="相同磁化方向、变化的各向异性轴与符号相反的几何势" style={{maxWidth:"100%",height:"auto"}}>
+  <rect x="12" y="10" width="656" height="190" rx="10" fill="#f0f4f8" stroke="#91a5b9"/>
+  <g fill="#20354b" fontSize="15" textAnchor="middle"><text x="130" y="35">Collinear spins</text><text x="340" y="35">Local anisotropy axes</text><text x="550" y="35">Effective potential</text><text x="550" y="94">Staggered: attractive</text><text x="550" y="155">Uniform: repulsive</text></g>
+  <g stroke="#527db5" strokeWidth="3" fill="none"><path d="M70 150 V75 m-8 10 8 -10 8 10 M130 150 V75 m-8 10 8 -10 8 10 M190 150 V75 m-8 10 8 -10 8 10"/></g>
+  <g stroke="#a66b32" strokeWidth="4"><path d="M285 82 h34 M323 104 l34 -34 M381 70 v34 M285 155 l34 -34 M323 138 h34 M381 121 v34"/></g>
+  <path d="M215 105 H255 M250 100 l5 5 -5 5 M418 105 H458 M453 100 l5 5 -5 5" fill="none" stroke="#52677c" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram — 箭头与线段仅示意磁化和各向异性轴，不是论文的实际格点或定量数据。*
+
+## 核心机制
+
+Holstein–Primakoff 展开把自旋波写成玻色子；横向各向异性使 Hamiltonian 含异常配对项。局域轴角改变其复相位，故即使磁矩完全共线，局域 BdG 本征矢也在空间中变化。玻色 BdG 的内积具有粒子—空穴的非正定度规，不能照搬电子的正定量子度规。
+
+Eq. 6（论文记号，J 为交换尺度）：
+
+~~~text
+tr g_s = -χ₀ |∇θ|²
+R_st = J tr g_s
+R_un = -J tr g_s / cosh(2r₀)
+~~~
+
+对交错轴，配对伙伴动量为 Q−k，Q=(π,π)；平行轴的 Q=0。两者配对伙伴色散的曲率不同，所以即使带边度规、能隙和有效质量匹配，也可产生相反势。这是本文最值得注意的反例：度规本身并不独立决定势的符号。
+
+对于高斯旋转 θ(x)=θ₀ exp(−|x|²/(2ℓ²))，有
+
+~~~text
+|∇θ|² = (θ₀²/ℓ²) (r²/ℓ²) exp(-r²/ℓ²).
+~~~
+
+梯度在中心为零，在 r=ℓ 最大。因此交错轴的吸引势具有环状极小值，而不是中心点势阱。Eq. 10 保留格点动能 J(4I−T) 与该势。
+
+## 关键 Figure
+
+- [Fig. 1(a–b)，原文](https://arxiv.org/html/2612.29366v1)：比较角度和度规空间分布，以及有效 Hamiltonian 的包络密度和完整自旋波的局域自旋减少量；二者在中心均有局部低谷。注意自旋减少量并非普通电子概率密度。
+- [Fig. 1(c)，原文](https://arxiv.org/html/2612.29366v1)：横坐标为入射偏移，比较半经典单光线、有限宽高斯束及格点动力学，关注偏折变号。不是简单的恒定焦距透镜。
+- Eq. 13 给出 δφ_s(y₀)=−(y₀/F_s)(1−y₀²/y_s²)exp(−y₀²/ℓ²)，显示偏折依赖入射位置。
+
+## Authors report
+
+作者在方格模型的线性自旋波近似下给出束缚与偏折。Appendix B 的格点论证不依赖平滑旋转近似：交错参考轴下局部改变可以产生离散束缚能级；平行轴的下界排除连续谱边缘以下的正频率束缚态。弱耦合时，连续近似的束缚能可呈指数小量，实际观测不一定容易。
+
+## AI interpretation / caveats
+
+量子几何从电子动量空间扩展到玻色激发的实空间内部偏振，是可迁移的思想。但这是指定模型的理论结果，而非磁振子透镜的实验验证。材料的各向异性可控性、阻尼、有限尺寸、非线性和其他相互作用需要另行考虑。
+
+## Historical Reading Chain
+
+- **FIRST** — [Tesfaye & Eckardt, Quantum geometry of bosonic Bogoliubov quasiparticles (2024)](https://arxiv.org/abs/2406.12981)：辛量子几何的直接背景。
+- [Holstein & Primakoff (1940)](https://doi.org/10.1103/PhysRev.58.1098)：自旋波玻色化的经典来源。
+- [Dugaev et al., Berry phase of magnons in textured ferromagnets (2005)](https://doi.org/10.1103/PhysRevB.72.024456)：比较磁化纹理几何与本文各向异性轴几何。
+
+## Reading Checklist
+
+- [ ] 能解释为什么磁矩方向恒定但 BdG 波函数仍随位置变化。
+- [ ] 能由 Eq. 6 判断两类轴的势的符号。
+- [ ] 能自行求导确认高斯旋转在 r=ℓ 处梯度最大。
+- [ ] 能区分半经典偏折、格点束缚与实验观察。
+
+<details><summary>自测：如果两种磁体的带边度规一样，势也一定一样吗？</summary><p>不一定。配对伙伴的色散曲率不同，几何势的系数和符号可以相反。</p></details>
+
+## Sources and attribution
+
+[arXiv v1 全文](https://arxiv.org/html/2612.29366v1)；核查 Eq. 6、8–10、13、Fig. 1 说明和 Appendix B 相关段落。未独立复现。原文为 arXiv non-exclusive license，原图仅链接；本页示意为独立 AI 教学图，无原图复用。
