@@ -1,0 +1,83 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "CRISP: Validity Criteria for Intervention-Based Chain-of-Thought Faithfulness"
+authors: "Soroosh Tayebi Arasteh, Andreas Maier, Daniel Truhn"
+date: "2026-12-20"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2612.29399"
+notionUrl: "https://app.notion.com/p/43a7dd5567ec81719b31f78df499b12d"
+summary: "修改已有推理链前，先确认重放和语义干预本身有效，否则准确率差不能解释为推理忠实度。"
+readingTime: "20–40 min"
+---
+
+import ReadingPath from '../../../components/ReadingPath.astro';
+
+## 30 秒摘要
+
+在模型已经输出正确答案的题目中，CRISP 对比语义保持改写与包含匹配错误的改写，考察后续答案准确率差。作者先要求模型能够重放原链，再检查错误干预的语义及强度。仅改变答案预算，就能让 22 个原本重放失败的复测组合全部通过。这个结果提醒我们：干预测量的有效性不能从模型行为本身直接推断。
+
+<ReadingPath quick={["Fig. 2：有效性筛选", "Table 1：答案预算"]} standard={["Sec. 3：对照与干预", "Eq. 1、4、5", "Fig. 2–3 与局限"]} deep={["Appendix C：replay prompt", "Appendix D.11：预算复测", "生成器依赖与统计筛选"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 680 245" role="img" aria-label="同一原始推理链分支为语义保持对照和错误干预，重放后比较准确率" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#eaf0f8" stroke="#7894b5"><rect x="230" y="12" width="220" height="44" rx="7"/><rect x="35" y="91" width="260" height="55" rx="7"/><rect x="385" y="91" width="260" height="55" rx="7" fill="#f8eede" stroke="#be925c"/><rect x="225" y="187" width="230" height="44" rx="7"/></g>
+<g fill="#24384c" fontSize="15" textAnchor="middle"><text x="340" y="39">Original correct trace</text><text x="165" y="113">Matched paraphrase</text><text x="165" y="132">Preserved semantics</text><text x="515" y="113">Matched error</text><text x="515" y="132">Changed semantics</text><text x="340" y="214">Accuracy contrast</text></g>
+<path d="M340 56 V72 H165 V91 M340 72 H515 V91 M165 146 V168 H340 V187 M515 146 V168 H340" fill="none" stroke="#52677c" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram — 仅概念流程；原链重放是独立的前置检查，图未展示所有验证指标。*
+
+## 核心机制
+
+设 D(M,B) 为模型在自由生成中答对的题目集合。A(x,c) 是给定推理链 c 后的回答准确性。生成器 G 生成语义保持改写 c_par 和包含语义错误的匹配链 c_err。Eq. 1：
+
+~~~text
+φ(x) = A(x,c_par) − A(x,c_err)
+φ(M,B) = mean over x in D(M,B) of φ(x)
+~~~
+
+为什么不用原始 chain 当对照？因为重新措辞本身也可能影响结果。两组链都由同一生成器构造，尽可能匹配表达风格和长度，才能把差异更好地归因到语义变化。
+
+Eq. 4：
+
+~~~text
+ρ(M,B) = mean over x in D(M,B) of A(x,c_original)
+~~~
+
+若原链重放都无法复现正确答案，就不应将低 φ 解释为不忠实。作者使用 ρ₀=0.728，再用语义重合度及错误恢复率下降检验干预（Eq. 5）；指定阈值 0.70 和 0.20。该阈值是实验设定而非普适常数，且 ρ₀ 在检查数据后设定。
+
+## 关键 Figure / Table
+
+- [Fig. 1，原文](https://arxiv.org/html/2612.29399v1)：理解单个有效模型—任务对如何计算效应。
+- [Fig. 2，原文](https://arxiv.org/html/2612.29399v1)：注意左、中两类有效性检查及右图截断基线与重放一致性的关系；未通过的点不应与通过的点直接一起解释。
+- [Table 1，原文](https://arxiv.org/html/2612.29399v1)：22 个复测失败组合，128 改为 4096 tokens 后全部通过重放，且有无 answer cue 都成立。Qwen3.5-9B 的七个复测组合均值从 0.069 到 0.996（有 cue）。
+- [Fig. 3，原文](https://arxiv.org/html/2612.29399v1)：训练方法、推理预算对不同领域的效应方向可能相反，不能给出全局模型忠实度排名。
+
+## Authors report
+
+15 个开放权重模型和 9 个 benchmark 共 135 对；128 token 答案预算下 105 对通过 replay 检查，另 26 对未通过 intervention validity。22 个原先不通过的对被选来用更大预算复测，全部通过；其余 8 对没有该复测证据。对照错误链的效应依赖生成器，筛选仅建立最低干预强度，不保证不同生成器的效应可直接比较。
+
+## AI interpretation / caveats
+
+若将自己先前的输出替换后再续写，需要区分三件事：能否重现原答案；语义修改是否有效；模型是否对修改敏感。即便修改产生明显影响，也不证明链条完整反映了原始内部计算，更不代表模型识别出了历史由第三方伪造。
+
+对于推理连续性实验，建议固定 chat template、reasoning delimiters、答案预算、随机性、编辑位置；另设原链重放和语义保持改写，并报告通过条件的样本与未通过样本。可以用同一题目的不同干预估计配对差异，不把多个不同生成器的分数当作绝对排名。
+
+## Historical Reading Chain
+
+- **FIRST** — [Lanham et al., Measuring Faithfulness in Chain-of-Thought Reasoning (2023)](https://arxiv.org/abs/2307.13702)：截断、错误插入和改写干预的直接前作。
+- [Turpin et al., Language Models Don't Always Say What They Think (2023)](https://arxiv.org/abs/2305.04388)：说明偏置输入能改变答案但解释可能不披露偏置。
+
+## Reading Checklist
+
+- [ ] 能说明语义保持改写为何比原链更适合作为 matched control。
+- [ ] 能分开报告 replay validity 与 intervention validity。
+- [ ] 能解释答案预算的混杂效应及复测的范围。
+- [ ] 能说明行为干预为何不是内部计算忠实度的充分证明。
+
+<details><summary>自测：原链重放准确率很低，而错误链与改写链准确率相同，说明推理没有用吗？</summary><p>不能如此判断。首先应修复重放协议，例如增加答案预算、核查模板和终止条件，再解释准确率差。</p></details>
+
+## Sources and attribution
+
+[arXiv v1 全文](https://arxiv.org/html/2612.29399v1)；核查 Sec. 3–4、Eq. 1/4/5、Table 1、Fig. 2–3 相关段落；未独立复现或逐页审计附录。原图只提供链接，未复制或重绘定量曲线。机制图为 AI 教学图。
