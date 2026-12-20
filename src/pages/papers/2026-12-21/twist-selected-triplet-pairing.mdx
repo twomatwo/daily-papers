@@ -1,0 +1,77 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Twist-selected triplet pairing in dilute superconductors"
+authors: "Andrew Klekovkin-Hardy, Matthew Albert, Valentin Crépel"
+date: "2026-12-21"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.25309"
+notionUrl: "https://app.notion.com/p/43b7dd5567ec81b58089e5f334241edc"
+summary: "莫尔重构如何通过 umklapp 改变低密度超导的配对对称性"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+单层 ZrNCl 的低密度 d-wave singlet 与 f-wave triplet 配对竞争，在小角度扭转产生的莫尔带中可能转向后者。关键不是单纯减小电子密度：莫尔 umklapp 允许整体 d-wave 中出现相对坐标的 s-wave 成分，从而使在位排斥压制这一通道。这是 RPA 理论预测，并非实验确认的 triplet 超导。
+
+<ReadingPath quick={["Abstract", "Fig. 3：同密度单层对照"]} standard={["Fig. 1–2：能带与配对", "Eq. 1：投影与 umklapp", "Fig. 3：扭角竞争"]} deep={["推导投影配对核", "RPA 近似与 vHs", "二维相位涨落及历史文献"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 210" role="img" aria-label="莫尔重构对两类配对的影响" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="12" y="12" width="616" height="186" rx="12" fill="#f2f5f9" stroke="#a4b5c9"/>
+<g fill="#243447" fontSize="16" textAnchor="middle"><text x="320" y="37">Moiré reconstruction</text><text x="162" y="94">Even parity · d-wave</text><text x="478" y="94">Odd parity · f-wave</text><text x="162" y="152">Local s component</text><text x="478" y="152">On-site amplitude vanishes</text><text x="162" y="181">On-site U suppresses</text><text x="478" y="181">Triplet remains competitive</text></g>
+<path d="M320 45 V59 H162 V73 M320 59 H478 V73 M162 104 V128 M478 104 V128" stroke="#486b95" strokeWidth="2" fill="none"/>
+<path d="M156 122 L162 130 L168 122 M472 122 L478 130 L484 122" stroke="#486b95" strokeWidth="2" fill="none"/>
+</svg>
+
+*AI-generated explanatory diagram. 对称性机制示意，不是论文数值或真实能带。*
+
+## 核心机制
+
+配对波函数依赖相对坐标 r 和质心 R。在具有原始平移对称性的单层模型，零质心动量配对的 d-wave 可避免在位排斥。莫尔周期扩大后，质心可带有莫尔倒格矢分量，整体 d-wave 不等于每一局域相对坐标都为 d-wave。
+
+Eq. 1 的投影配对核结构可概括为：
+
+~~~text
+V_M^γ(k,k') = N Σ_(l,m,p) F^γ_(l,m,p)(k) F^γ*_(l,m,p)(k')
+~~~
+
+这里 F 代表论文中的投影 form factors（含原相互作用通道），p 为莫尔倒格矢/umklapp 标签，l,m 为内部自由度。p≠0 分量允许质心与相对角动量重新组合。不能简单把莫尔 d-wave 当作纯局域 d-wave。奇宇称同类电子配对在相对坐标重合处为零，因此避免该在位排斥项。
+
+固定填充时，莫尔晶胞面积在小角度近似下与 θ 的平方成反比，因此 n ∝ θ²。要区分密度降低和波函数重构，需对照相同密度单层。
+
+## Key Figures（链接原图）
+
+- [Fig. 1](https://arxiv.org/html/2612.25309v1#S2.F1)：单层 DFT/Wannier 能带及低密度 Eg 与 A1u 配对通道。读出能带谷结构与相互作用基线。
+- [Fig. 2](https://arxiv.org/html/2612.25309v1)：3° 最低莫尔带的填充依赖与配对结构；关注谷间变号，谷内近似均匀。
+- [Fig. 3](https://arxiv.org/html/2612.25309v1)：不同扭角及同密度单层对照。注意此处比较配对核/耦合而非实测 Tc。交叉发生在约 4° 附近（作者模型参数下）。
+
+## Authors report
+
+约 3° 下，umklapp 使 d-wave 配对通道相对同密度单层降低约两个数量级；重带与 van Hove 奇点则可以增强 triplet。假设 15 meV 能量截止，作者估算 vHs 附近配对温标约 20 K。
+
+## AI interpretation & caveats
+
+该工作最有价值的对照是保持电子密度相同，再改变莫尔投影，而非仅在不同 θ 下比较固定填充。模型依赖 RPA、屏蔽及能带投影；配对温标不等同于二维 BKT 转变温度，也没有直接的自旋或相位敏感实验证据。不能据此认定真实材料已实现三重态或拓扑超导。
+
+<details><summary>自测：为什么降低密度不能单独证明莫尔重构选择 triplet？</summary><p>固定填充时扭角同时改变密度与莫尔波函数。只有加入相同电子密度的无重构单层对照，才能区分二者在所采用模型中的作用。</p></details>
+
+<details><summary>自测：奇宇称为何避免在位排斥？</summary><p>相对坐标反演下波函数变号，因此在 r=0 处必须为零。整体 d-wave 莫尔配对不一定满足这一局域条件。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Nakagawa et al., Gate-controlled BCS-BEC crossover in a two-dimensional superconductor (2021)](https://arxiv.org/abs/2012.05707)：同类低密度层状超导实验。
+- [Nakagawa et al., Superconductivity in the low carrier density regime of two-dimensional semiconductors (2018)](https://arxiv.org/abs/1808.06635)：低载流子密度下的超导温标与背景。
+
+## Reading Checklist
+
+- [ ] 能区分固定密度与固定莫尔填充。
+- [ ] 理解整体与相对坐标配对对称性的区别。
+- [ ] 能解释 Fig. 3 的控制变量。
+- [ ] 区分配对温标与实测相位相干温度。
+
+## 来源与归属
+
+[原论文 HTML v1](https://arxiv.org/html/2612.25309v1)。核查正文、核心方程及图注，未独立复现；图仅链接原文，SVG 为独立教学示意，不复制或重绘论文数据。
