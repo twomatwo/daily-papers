@@ -1,0 +1,79 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "What Your Policy Cannot See: Robot Data Curation via Observability Estimation"
+authors: "Tian Gao, Zhengxu Yan, Anubha Mahajan, Rohan Tan Bhowmik, Joey Hejna, Dorsa Sadigh, Chelsea Finn"
+date: "2026-12-21"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.29411"
+notionUrl: "https://app.notion.com/p/43a7dd5567ec81678e95ca51b1b6b4e0"
+summary: "利用条件互信息筛选对部署观测更易学习的机器人示范"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+FOCUS 试图解决模仿学习中的部分可观测性：专家能够看到或记住学生看不到的信息，导致同一部署观测对应互相矛盾的专家动作。通过比较普通与增强观测条件下的动作分布，估计额外信息的重要性，筛选更适合部署策略的示范。额外相机或历史图像只用于筛选，不必在部署时输入策略。
+
+<ReadingPath quick={["Abstract", "Fig. 1、4：筛选与结果"]} standard={["Sec. 4–5", "Eq. 4–6 / Algorithm 1", "Fig. 3–5"]} deep={["条件互信息的估计误差", "固定训练预算与选择偏差", "安全监督的反例"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 265" role="img" aria-label="额外观测与部署观测比较产生示范筛选分数" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="25" y="20" width="270" height="54" rx="8"/><rect x="345" y="20" width="270" height="54" rx="8"/><rect x="25" y="105" width="270" height="54" rx="8"/><rect x="345" y="105" width="270" height="54" rx="8"/><rect x="160" y="198" width="320" height="53" rx="8" fill="#e1f0e8" stroke="#77a78d"/></g>
+<g textAnchor="middle" fill="#263b50" fontSize="15"><text x="160" y="42">Policy observation O</text><text x="160" y="61">What deployment sees</text><text x="480" y="42">O + auxiliary observation</text><text x="480" y="61">Extra camera or history</text><text x="160" y="136">p(A | O)</text><text x="480" y="136">p(A | O, Oaux)</text><text x="320" y="219">Negative KL → trajectory average</text><text x="320" y="239">Keep high score (low missing information)</text></g>
+<path d="M160 74 V105 M480 74 V105 M160 159 V177 H320 V198 M480 159 V177 H320" fill="none" stroke="#486b95" strokeWidth="2"/>
+</svg>
+
+*AI-generated explanatory diagram. 仅为方法示意，不是原图。*
+
+## 核心机制
+
+条件互信息的三个等价视角（真实条件分布）：
+
+~~~text
+I(A; Oaux | O)
+= H(A | O) − H(A | O,Oaux)
+= E KL[p(A | O,Oaux) || p(A | O)]
+~~~
+
+FOCUS 用 ResNet18+MLP 拟合两个 GMM，分别学习普通和增强观测条件下的动作分布。从增强模型 Monte Carlo 采样 1024 个动作来估计 KL。每个 transition 取负 KL，沿轨迹平均，保留得分更高的示范。FOCUS-extra 采用额外外部相机，FOCUS-history 采用 t−40 图像（前 40 步不评分）。
+
+低 KL 表示增强观测没有显著改变预测动作分布；并不保证动作正确，也不代表两个视角都看到了全部关键状态。
+
+## Key Figures（链接原图）
+
+- [Fig. 3](https://arxiv.org/html/2612.29411v1)：对照人类对不同观测可见性的标注，检验估计量与观察判断的一致性。
+- [Fig. 4](https://arxiv.org/html/2612.29411v1)：不同数据保留比例的任务成功率与可观测性。随机丢弃数据是重要对照。
+- [Fig. 5](https://arxiv.org/html/2612.29411v1)：时间分辨的可观测性估计；抓取、遮挡等阶段可能比任务其他阶段更依赖额外信息。
+
+## Authors report
+
+六项任务、保留 60% 示范时，FOCUS-extra 和 FOCUS-history 相对全数据训练平均分别提升 17.2 与 23.8 个百分点，二者平均为 20.5 个百分点。该对照使用固定训练更新预算；不是安全违规率指标，也不是所有任务都得到相同改善。
+
+## AI interpretation & caveats
+
+FOCUS 解决的是现有部署观测下的示范可学习性。如果两个观测集合都缺少关键信息，分布差也可能很小。GMM 拟合误差、数据偏差、额外传感器的相关性都会影响分数。
+
+针对独立安全监督，可以另定义未来危险标签 H，估计 I(H; Oaux | O,A)，关注给定候选动作的额外危险信息。这与 FOCUS 的动作可预测性目标不同。低可观测性轨迹可能恰好是安全监督训练的高价值反例，不能直接将其丢弃。还需要评测提前预警时间、误报与推理延迟。
+
+<details><summary>自测：两个条件动作分布相同，是否能证明部署观测完全充分？</summary><p>不能。额外视角可能与原观测一样缺少隐藏变量，或者两个估计器均未学好真实动作分布。</p></details>
+
+<details><summary>自测：为何安全数据的筛选方向可能与 FOCUS 相反？</summary><p>模仿策略需要在部署观测下可学习的示范，而安全监督希望发现策略看不见的危险。高条件互信息的困难样本可能最值得保留用于安全评估。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Causal Confusion in Imitation Learning (2019)](https://arxiv.org/abs/1905.11979)：理解观测与因果混淆。
+- [Diffusion Policy (2023)](https://arxiv.org/abs/2303.04137)：多模态动作分布。
+- [π0.5 (2025)](https://arxiv.org/abs/2504.16054)：开放世界机器人策略与部署约束。
+
+## Reading Checklist
+
+- [ ] 能写出 CMI 与条件 KL 的关系。
+- [ ] 理解为什么保留负 KL 高分轨迹。
+- [ ] 读懂 Fig. 4 的控制组及固定预算。
+- [ ] 区分动作可观测性与危险可观测性。
+
+## 来源与归属
+
+[原论文 HTML v1](https://arxiv.org/html/2612.29411v1)。已核查正文、算法、公式与关键图注，未独立复现。原 Figure 仅链接；SVG 是独立教学机制图，无论文图像复制或定量重绘。
