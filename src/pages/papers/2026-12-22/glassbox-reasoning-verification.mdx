@@ -1,0 +1,69 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Glassbox for a Black Box: Probing Small LLMs' Internal Signals for Better Verification and Reasoning"
+authors: "Mingyu Jin, Haoming Wang, Jie Cai, Woody Gan, Hui Shen, Jie Fu, Xi Ye, Mengnan Du, Jesse Thomason, Julian McAuley"
+date: "2026-12-22"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2612.29452"
+notionUrl: "https://app.notion.com/p/43d7dd5567ec81758bb3eb134623df61"
+summary: "用开放 reader 的内部激活验证闭源生成器的解答并自适应分配采样预算。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+<ReadingPath quick={["Fig. 1","Table 2"]} standard={["Fig. 2–3","Table 3","Eq. 5.1 / Fig. 5"]} deep={["按题分组嵌套交叉验证","Table 5、Fig. 8–9、Limitations"]} />
+
+## 30 秒摘要
+
+不需要访问闭源生成模型的隐藏状态，另一个冻结的小模型读取其书面解答后，内部激活就可提供答案正确性的预测信号。作者训练线性探针并用于候选答案加权及自适应采样。
+
+## Big Picture
+
+<svg viewBox="0 0 640 205" role="img" aria-label="闭源生成器的可见推理经冻结 reader 和线性 probe 后用于验证" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="12" y="18" width="185" height="70" rx="8"/><rect x="228" y="18" width="185" height="70" rx="8"/><rect x="445" y="18" width="183" height="70" rx="8"/><rect x="210" y="130" width="220" height="60" rx="8" fill="#e1f0e8"/></g><g fontSize="15" textAnchor="middle" fill="#263b50"><text x="104" y="43">Black-box generator</text><text x="104" y="65">Visible solution</text><text x="320" y="43">Frozen reader</text><text x="320" y="65">Heads / neurons</text><text x="536" y="43">Linear probe</text><text x="536" y="65">Error probability</text><text x="320" y="154">Weighted vote</text><text x="320" y="176">Continue or stop</text></g><path d="M197 53 H228 M413 53 H445 M536 88 V110 H320 V130" stroke="#486b95" strokeWidth="2" fill="none"/></svg>
+
+*AI-generated explanatory diagram. 不访问生成器内部激活。*
+
+## Mechanism
+
+reader 处理问题及可见解答（可以不含最终答案），从最后输入 token 处提取注意力头输出、MLP 神经元或 residual stream。用训练折中的正确性标签学习 logistic probe，预测错误概率 p。
+
+~~~text
+p_i = sigmoid(wᵀ h_i + b)
+V_n(a) = sum of (1 − p_i) for solutions i giving answer a
+Δ_n = leading vote weight − runner-up vote weight
+~~~
+
+当 Δ_n 达到阈值 τ 或用尽预算时停止。相同权重下退化为普通多数投票。阈值不是统计置信保证。
+
+<details><summary>教学算例：两票 A 的错误概率分别为 0.8 与 0.7，一票 B 的错误概率为 0.1，谁胜出？</summary><p>A 的权重为 0.5，B 为 0.9，故 B 胜出；领先差 0.4。若阈值为 0.5，仍需继续采样。这是虚构例子，不是实验数据。</p></details>
+
+## Key figures（链接原图）
+
+- [Fig. 1](https://arxiv.org/html/2612.29452v1)：关注 probe 的激活来源是 reader 而非 generator。
+- [Fig. 2–3](https://arxiv.org/html/2612.29452v1)：部分解答与不同内部表征的错误预测 AUROC；检查长度对照与随机 heads。
+- [Fig. 5、8–9](https://arxiv.org/html/2612.29452v1)：加权投票及采样成本；区分正确候选未被选中与所有候选均错误。
+
+## Authors report
+
+Table 2：Qwen3.5-9B head probe 在五个数据集平均 AUROC 为 0.824，同一 reader 的语言 judge 为 0.789。Table 3：AIME 训练的 probe 在其他数学数据集迁移较好，法律和医学较弱。Sec. 5：在 DeepSeek AIME 实验中，五次多数票准确率 73.8%，自适应 head probe 以平均两次解答达到同等准确率。
+
+## AI interpretation & caveats
+
+可用独立小模型低成本分配额外推理预算。对 LLM 批判性阅读，可以尝试预测书面论证的错误而不访问作者模型内部；需要独立事实/逻辑标签。预测信号不是因果解释，AUROC 不意味着概率校准。随机选取单元也常有竞争力，最高单神经元的结果有选择偏差。对非数学任务迁移有限；候选数量减少并不代表总延迟或 GPU 成本同比减少。
+
+## Historical Reading Chain
+
+- **FIRST** — [Azaria & Mitchell (2023)](https://aclanthology.org/2023.findings-emnlp.68/)：内部激活预测陈述正确性。
+- [Burns et al. (2022)](https://arxiv.org/abs/2212.03827)：区分输出与 latent knowledge。
+- [CRISP (2026)](https://arxiv.org/abs/2612.29399)：关联阅读，区分相关预测和因果干预。
+
+## Reading checklist
+
+- [ ] 区分 reader 和 generator 的隐藏状态。
+- [ ] 理解分组交叉验证与探针筛选为何不能用测试折。
+- [ ] 比较 AUROC、准确率和校准。
+- [ ] 用 Table 5 区分固定与自适应预算。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.29452v1)。核查 §3–5、图注、表格与 limitations，未独立复现或穷尽附录。原图仅链接，SVG 和自测均为独立 AI 教学内容。
