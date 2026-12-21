@@ -1,0 +1,72 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Doping-induced quantum critical point and thermodynamics in the doped Hubbard model"
+authors: "Yihao Xu, Mingzhong Lu, Yu-Feng Song, Youjin Deng, Yuan-Yao He"
+date: "2026-12-22"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/abs/2612.30980"
+notionUrl: "https://app.notion.com/p/43d7dd5567ec8174ab1fc15e57bffb84"
+summary: "用熵峰、Maxwell 关系及 QMC 追踪掺杂 Hubbard 模型的临界区。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+<ReadingPath quick={["Fig. 1","Eq. 7"]} standard={["Sec. III.1–2","Fig. 2、3、6、7"]} deep={["DQMC 与 CPQMC 的约束偏差","有限尺寸与零温外推"]} />
+
+## 30 秒摘要
+
+强关联的半填充体系在低温下冻结电荷与部分自旋自由度；少量空穴恢复这些自由度，而稀薄极限缺少粒子。作者用有限温度 QMC 寻找中间的熵峰及其低温演化，作为掺杂量子临界区域的线索。
+
+## Big Picture
+
+<svg viewBox="0 0 640 160" role="img" aria-label="半填充熵受抑制，掺杂恢复自由度，稀薄极限熵降低" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="8" y="20" width="190" height="90" rx="8"/><rect x="225" y="20" width="190" height="90" rx="8"/><rect x="442" y="20" width="190" height="90" rx="8"/></g><g textAnchor="middle" fill="#263b50" fontSize="16"><text x="103" y="50">Half filling</text><text x="103" y="80">Charge / spin constrained</text><text x="320" y="50">Intermediate doping</text><text x="320" y="80">Entropy maximum</text><text x="537" y="50">Dilute limit</text><text x="537" y="80">Few active particles</text></g><path d="M198 65 H225 M415 65 H442" stroke="#486b95" strokeWidth="2"/><text x="320" y="144" textAnchor="middle" fill="#526477" fontSize="14">Increasing hole doping</text></svg>
+
+*AI-generated explanatory diagram. 定性机制示意，不代表相界或计算曲线。*
+
+## 核心机制
+
+令空穴掺杂 δ = 1 − n，s 为每格点热熵。论文的化学势采用 +μn 约定，故 κ = −∂n/∂μ。Eq. 7 给出：
+
+~~~text
+(∂n/∂T)μ = −κ (∂s/∂δ)T
+~~~
+
+若压缩率为正，熵峰两侧的固定化学势密度温度导数变号。等熵线也满足：
+
+~~~text
+(dT/dδ)s = −T/Cδ × (∂s/∂δ)T
+~~~
+
+其中 Cδ 为固定掺杂热容。熵随掺杂增长时，等熵掺杂可使温度下降；峰附近出现等熵线极小值。
+
+## Key figures（链接原图）
+
+- [Fig. 1–2](https://arxiv.org/html/2612.30980v1)：对比熵峰、固定化学势下密度变化与局部谱在峰附近的近似粒子-空穴对称性。局部谱对称不等于完整 Hamiltonian 的全局粒子-空穴对称。
+- [Fig. 3–4](https://arxiv.org/html/2612.30980v1)：考察相互作用强度对二维熵峰的影响，并对比三维 U/t=8；注意不同点的可达温度不同。
+- [Fig. 6–7](https://arxiv.org/html/2612.30980v1)：比较两种 QMC 方法得到的峰位随温度演化，并沿等熵线寻找最低温度。
+
+## Authors report
+
+在二维 U/t=6 下，DQMC 的峰位在 T/t=0.3、0.4、0.5 分别为 0.126(2)、0.130(1)、0.136(2)。低温 CPQMC 在 T/t=0.1 给出 0.118(2)。作者据此估计临界填充接近 0.88。三维计算也观察到类似熵峰。计算最大尺寸达二维 20×20、三维 10×10×10，最低热力学温度 T/t=0.05；这不是最低熵峰温度。
+
+## AI interpretation & caveats
+
+熵峰是有物理意义的热力学线索，但 Maxwell 恒等式不独立证明零温临界性。CPQMC 需要约束近似，DQMC 受 sign problem 限制。需要用序参量、有限尺寸标度及竞争基态的直接证据检验 stripe 与 metal 的相界。实验可借鉴固定化学势热响应以及等熵冷却，不能直接将模型掺杂值移植到任意材料。
+
+<details><summary>自测：熵峰是否等价于 QCP？</summary><p>否。有限温度极值可由 crossover 导致；需要检验低温极限及独立临界证据。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Mikelsons et al. (2009)](https://doi.org/10.1103/PhysRevB.80.140505)：掺杂 Hubbard 临界热力学的直接前作。
+- [Specific heat maximum as a signature of Mott physics (2019)](https://doi.org/10.1103/PhysRevB.100.121105)：对比有限温度临界端点与零温临界性。
+
+## Reading checklist
+
+- [ ] 能推导 Maxwell 关系与 Eq. 7 的符号。
+- [ ] 理解 Fig. 6 中两种算法的温度窗口。
+- [ ] 用等熵线解释绝热冷却。
+- [ ] 区分有限温度熵峰与零温临界点。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.30980v1)。核查 III.1–2、Eq. 4/7、关键图注及结论；未复现、未穷尽附录。原 Figure 仅链接，无原图复制。
