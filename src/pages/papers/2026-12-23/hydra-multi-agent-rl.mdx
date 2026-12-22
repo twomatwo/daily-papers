@@ -1,0 +1,68 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Hydra: Scaling Multi-Agent Reinforcement Learning for Research"
+authors: "Arnav Gudibande, Maksim Gaiduk, Jiayu Tang et al."
+date: "2026-12-23"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.35149"
+notionUrl: "https://app.notion.com/p/43e7dd5567ec819f9ef5ee10f563e6b6"
+summary: "共享策略的异步多 Agent RL，联合优化研究正确性、工具成本与建模关键路径延迟。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+Hydra 不仅把研究任务交给多个 Agent，还训练它们如何分工、通信、使用工具及整合证据。RL 奖励同时考虑最终研究质量、工具成本及模拟关键路径延迟。作者以网络研究 benchmark 展示并行协作的潜力；建模延迟不可直接当作实测墙钟时间。
+
+<ReadingPath quick={["Fig. 1：协作示例","Fig. 11：主要结果"]} standard={["Eq. 3–5：延迟与奖励","Fig. 15：peer 数扩展"]} deep={["异步训练及共享策略","成本-延迟-质量 Pareto 比较","证据评分与可复现性"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 220" role="img" aria-label="任务分发至三个并行 peer，共享策略并传递证据，汇聚结果交给评分器" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="230" y="8" width="180" height="40" rx="8"/><rect x="20" y="78" width="180" height="57" rx="8"/><rect x="230" y="78" width="180" height="57" rx="8"/><rect x="440" y="78" width="180" height="57" rx="8"/><rect x="190" y="172" width="260" height="40" rx="8"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M320 48 V63 H110 V78 M320 63 H530 V78 M320 63 V78"/><path d="M200 105 H230 M410 105 H440" strokeDasharray="4 3"/><path d="M110 135 V151 H320 V172 M530 135 V151 H320 M320 135 V151"/></g><g fill="#263b50" textAnchor="middle" fontSize="15"><text x="320" y="33">Research question</text><text x="110" y="102">Peer A</text><text x="110" y="122">Search / evidence</text><text x="320" y="102">Peer B</text><text x="320" y="122">Independent search</text><text x="530" y="102">Peer C</text><text x="530" y="122">Cross-check</text><text x="320" y="197">Synthesis + evidence grader</text></g></svg>
+
+*AI-generated explanatory diagram. 三 peer 仅示意，非论文真实通信轨迹。*
+
+## 核心机制
+
+所有 peer 共享策略，能调用程序化工具及传递消息。论文 Eq. 3 用未缓存输入及输出 token 估计模型调用时长：
+
+~~~text
+t_call = a + b P_uncached/1000 + c N_out/1000
+~~~
+
+Eq. 4 用并行路径的最大结束时刻而非所有调用时长之和估计任务时间；通信依赖仍会延长关键路径。Eq. 5 将质量信号与组内归一化的工具成本及建模延迟结合；全零质量组不应用成本惩罚，避免在完全无效样本中单纯奖励低成本。
+
+<details><summary>自测：两个 peer 分别运行 30 秒和 50 秒，独立并行后再汇总 10 秒。关键路径是多少？</summary><p>理想情况下为 max(30,50)+10 = 60 秒，而非 90 秒。若存在依赖、排队或并发资源限制，实际时间可能更长。这是教学算例，不是论文数据。</p></details>
+
+## Key figures（链接原图）
+
+- [Fig. 1](https://arxiv.org/html/2612.35149v1)：四 peer 分工搜索半导体相关表格单元并整合证据，观察消息与任务边界。
+- [Fig. 11](https://arxiv.org/html/2612.35149v1)：比较 WANDR 质量、成本与建模延迟，核对 effort 与训练策略。
+- [Fig. 15](https://arxiv.org/html/2612.35149v1)：训练最大四 peer，测试扩展至 8/16 peer 的效果；成本随并行规模增长。
+
+## Authors report
+
+在作者指定 WANDR 设置中，四 peer 低 effort 得到 73.8%，单 Agent RL 的最高结果为 61%。对应比较的建模时间分别 38.4 和 92.8 min，四 peer 成本高 0.32 美元。测试扩展到更多 peer 可提高质量，但高 effort 成本从单 peer 0.95 美元增至 16 peer 的 5.58 美元。
+
+## AI interpretation & caveats
+
+这不是简单增加 agent 数的受控消融：训练策略和 effort 不同。建模时间也非真实端到端耗时。对 Auto Research，可独立测量消息等待、工具时间、推理 token、证据覆盖、结果准确性，并比较固定预算下的独立搜索、共享信息和共享策略 RL。WANDR 的成功不等同于原创科研发现或科学统计有效性。
+
+## Historical Reading Chain
+
+- **FIRST** — [ReAct (2022)](https://arxiv.org/abs/2210.03629)：工具交互和推理 Agent 的基本方式。
+- [Du et al. (2023), Multiagent Debate](https://arxiv.org/abs/2305.14325)：通过多 Agent 交流改进推理。
+- [DeepSeekMath (2024)](https://arxiv.org/abs/2402.03300)：组相对 RL 的方法背景。
+
+## Reading checklist
+
+- [ ] 能说明共享策略与独立角色训练的区别。
+- [ ] 推导简化关键路径。
+- [ ] 区分工具成本、模型成本、建模延迟。
+- [ ] 检查 Fig. 11 的比较是否同预算同策略。
+- [ ] 设计包含真实墙钟时间的复现实验。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.35149v1)。核查 Eq. 3–5、Fig. 1/11/15 与方法讨论；未复现训练或穷尽附录。原 Figure 仅链接，未复制。流程图和算例为 AI-generated explanatory diagram / teaching example。
