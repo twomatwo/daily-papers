@@ -1,0 +1,78 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Nonmonotone Scaling of Best-of-N under Reward Misalignment"
+authors: "Ujval Misra, Nivasini Ananthakrishnan, Meena Jagadeesan"
+date: "2026-12-24"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/abs/2612.37479"
+notionUrl: "https://app.notion.com/p/43f7dd5567ec81149a7de6d02e9eea92"
+summary: "尾部对齐解释 best-of-N 真奖励多次反转，最优分数 pooling 可保证单调。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+尾部对齐解释 best-of-N 真奖励多次反转，最优分数 pooling 可保证单调。
+
+<ReadingPath quick={["Theorem 3.1","Fig. 4、6"]} standard={["Section 2–4","Fig. 3–4、6–7"]} deep={["Lemma 3.2","Appendix B–C","Myerson ironing"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Sample N candidates then Rank by proxy then Evaluate true reward" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="15"><text x="97" y="50">Sample N candidates</text><text x="320" y="50">Rank by proxy</text><text x="542" y="50">Evaluate true reward</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+固定 prompt，令 U 为代理分数的随机化分位数，服从均匀分布。g(u) 为给定分位数的平均真实奖励。最大分位数的密度为 N u^(N−1)，于是：
+
+~~~text
+V(N) = ∫₀¹ N u^(N−1) g(u) du
+β(u) = Cov(U,Y | U>u) / Var(U | U>u)
+V(N+1) − V(N) = E[β(Z)] / ((N+1)(N+2))
+Z ~ Beta(N−1,4), N≥2
+~~~
+
+增加 N 将权重移向高分尾部。Theorem 3.1 给出转折次数不超过 β 的符号变化次数；持续且足够大的符号变化才可能形成显著转折。
+
+## Pooling
+
+A(u) 为 g 从 u 到 1 的积分。将代理分数一段区间并为平局，等价于把该区间的 g 替换成平均值，A 替换成端点连线。最小凹上界给出最优区间集合。真奖励有界时，Theorem 4.2 表明同一 pooling 规则可令 V(N) 非递减，同时不差于任意其他 pooling（包括原始 BoN）。
+
+<details><summary>自测：两个等概率分数档位，低分档真奖励 0.8，高分档 0.2。N=2 是否改善真奖励？</summary><p>不改善。高分档被选概率从 1/2 变为 3/4，期望真奖励由 0.5 降到 0.35。合并两档后任意 N 均为 0.5。AI 教学算例，非论文数据。</p></details>
+
+## Key figures
+
+- [Fig. 3](https://arxiv.org/html/2612.37479v1)：合成例中尾部对齐的两次持续变号对应 BoN 的两个转折。
+- [Fig. 4](https://arxiv.org/html/2612.37479v1)：比较 pooling 前后真奖励、尾积分与凹上界。
+- [Fig. 6–7](https://arxiv.org/html/2612.37479v1)：开放式任务中出现多种非单调曲线；注意筛选与分析独立采样。
+- [Fig. 8](https://arxiv.org/html/2612.37479v1)：集成代理也可能引入转折。
+
+## Authors report
+
+理论给出上下界及有界奖励下最优 pooling。AlpacaFarm、WritingBench 的实验中识别到两个 BoN 转折，尾部对齐最多五次变号。
+
+## AI interpretation
+
+科研 agent 的候选越多，排名器越可能选择高估结果。应测量独立验证的高分尾部，而非只看全局相关性。
+
+## Caveats
+
+实验真奖励仍是指定评估器或准则，不代表人类真实价值。最优 pooling 需要知道分布；有限样本和分布漂移不保证同样单调。固定分布 iid 采样也不同于自适应搜索。
+
+## Historical Reading Chain
+
+- **FIRST** — [Gao et al., Scaling Laws for Reward Model Overoptimization (2023)](https://proceedings.mlr.press/v202/gao23h.html)：代理过优化直接前作。
+- [Myerson, Optimal Auction Design (1981)](https://www.jstor.org/stable/3689266)：ironing 数学来源。
+
+## Reading checklist
+
+- [ ] 推导最大分位数密度。
+- [ ] 区分 g 的局部斜率与尾部回归斜率 β。
+- [ ] 解释凹上界如何对应 pooling。
+- [ ] 区分理论真奖励与实证评估器。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.37479v1)，核查 Section 2–5、Theorem 3.1/4.2、Lemma 3.2、Fig. 3–4/6–8；未独立复现或逐条核查全部证明。原图仅链接。
