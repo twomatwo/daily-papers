@@ -1,0 +1,64 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Antiferromagnetic dimers in the parent phase of a correlated kagome superconductor"
+authors: "Yifan Wang, Chenchao Xu, Yi Liu et al."
+date: "2026-12-25"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://doi.org/10.1038/s41467-026-80094-7"
+notionUrl: "https://app.notion.com/p/43f7dd5567ec814dbdfdde5f9e5add67"
+summary: "从晶格畸变与交换相互作用理解 CsCr3Sb5 超导母相。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+从晶格畸变与交换相互作用理解 CsCr3Sb5 超导母相。
+
+<ReadingPath quick={["Fig. 2","Fig. 4"]} standard={["Fig. 1–3：衍射及结构","Fig. 4：磁交换","Discussion"]} deep={["结构精修","磁性 DFT","4×1 和 4×2 竞争"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="14"><text x="97" y="50">XRD &amp; CDW</text><text x="320" y="50">Cr dimers + chains</text><text x="542" y="50">AFM exchange (DFT)</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+低温超结构峰与消光规则约束 Pbam 晶体结构。4×1 条纹调制使 Cr-Cr 键不再等价。作为教学模型，考虑两个自旋的 Heisenberg Hamiltonian H = J S1·S2，J > 0 表示反铁磁交换；对于两个 S=1/2 自旋，单态与三重态能差为 J。本文实际采用 DFT 比较磁构型，不能把这个简化的两自旋谱当作材料测量。
+
+<details><summary>自测：XRD 能否直接测出 J 的符号？</summary><p>不能。衍射约束结构，交换符号来自磁性证据或计算；真实 Cr 磁矩也不必是 S=1/2。</p></details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2604.15935v1)：检查低温结构中二聚体与链及系统消光。
+- [Fig. 3](https://arxiv.org/html/2604.15935v1)：温度依赖 CDW 峰及声子测量，关注转变的一阶特征。
+- [Fig. 4](https://arxiv.org/html/2604.15935v1)：比较自旋翻转构型能量，而不是把计算磁结构理解成直接成像。
+
+## Authors report
+
+低温 4×1 CDW 的 Cr 二聚体之间由链分隔。第一性原理分析指向占主导的二聚体内反铁磁耦合。结构具有强各向异性，三种孪晶畴与三态 Potts nematicity 相容。
+
+## AI interpretation
+
+这一结构提供研究受压超导的微观出发点：压力可能改变不同交换通道、电子关联和竞争序。不同于 V 基 kagome 中的星形 CDW，Cr 基体系的磁性必须纳入讨论。
+
+## Caveats
+
+4×2 与 4×1 竞争态计算能量接近；样品化学计量与超出 DFT 的关联均可能重要。没有证明 AFM 二聚体是超导配对媒介。期刊终版未逐项对照。
+
+## Historical Reading Chain
+
+- **FIRST** — [Superconductivity under pressure in a chromium-based kagome metal (2024)](https://doi.org/10.1038/s41586-024-07761-x)：压力相图、超导母相。
+- [Chen et al., Roton pair density wave (2021)](https://doi.org/10.1038/s41586-021-03983-5)：V 基 kagome 的竞争序对照。
+
+## Reading checklist
+
+- [ ] 区分结构精修与磁性交换计算。
+- [ ] 解释 4×1 调制与孪晶畴。
+- [ ] 比较 Fig. 3 与 Fig. 4 的不同证据。
+- [ ] 区分母相磁性与高压配对机制。
+
+## Sources and attribution
+
+[预印本 v1](https://arxiv.org/html/2604.15935v1)；[期刊版](https://doi.org/10.1038/s41467-026-80094-7)。核查 §II–III 及 Fig. 2–4 图注；原图仅链接，未独立复现或逐项核对终版。
