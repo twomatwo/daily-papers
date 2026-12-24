@@ -1,0 +1,67 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "The Harness: One Agent Harness for Anything that Acts"
+authors: "Sihan Xu, Zilin Wang, Hui Shen et al."
+date: "2026-12-25"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/abs/2612.39739"
+notionUrl: "https://app.notion.com/p/4407dd5567ec81c6a27ef61d02adf319"
+summary: "通过编程反应层和固定安全边界，把慢速语言模型从实时动作循环中移出。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+通过编程反应层和固定安全边界，把慢速语言模型从实时动作循环中移出。
+
+<ReadingPath quick={["Fig. 2","§4.7"]} standard={["§3.2","Fig. 3","§4.2–4.7","Limitations"]} deep={["Appendix C/D/K","Fast vs Max","冻结协议与验证"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="14"><text x="97" y="50">LLM on events</text><text x="320" y="50">Code / learned skill</text><text x="542" y="50">Fixed reject shield</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+模型在事件边界写程序；程序调用解析技能或有界学习策略。每个控制周期检查 guards，产生候选动作，再由进程外固定 shield 验证。若局部 handler 无法解决事件，才升级给语言模型。
+
+教学抽象：令控制周期为 Δt，guard 耗时为 t_g，命令校验为 t_s。实时运行需要 t_g + t_s 加上动作计算和通信开销不超过 Δt。即便满足此条件，也不意味着 guard 能识别所有危险。
+
+<details><summary>自测：将 guard 从 LLM 调用改为代码，是否消除了所有延迟？</summary><p>没有。减少的是模型调用频率；遇到新的异常仍可能需要秒级重规划。还需要检查传感器、通信与执行延迟。</p></details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.39739v1)：比较逐动作模型调用、固定技能与程序化事件驱动。
+- [Fig. 3](https://arxiv.org/html/2612.39739v1)：RoboDojo 示例分离模型/代码时间与仿真机器人时间；仿真在调用期间暂停。
+- [Fig. 7](https://arxiv.org/html/2612.39739v1)：Minecraft 单次完整任务与实时 reflex tree；不可外推为物理机器人延迟。
+
+## Authors report
+
+OSWorld 361 项任务成功率 59.4%，GUI policy 单独为 46.4%。固定 shield 的 50,049 条属性测试中没有转发违反已编码规则的命令；四种注入故障均停止机器人。Max 编译程序结果为 72.12 Score / 64.58% SR，34 个 non-Open 任务、单 seed，作者明确将其与受控 Fast 对照分开。
+
+## AI interpretation
+
+将语义安全要求编译成受限反应式程序，可以与独立多传感器监督、状态时效性验证结合。值得测量不同危险类型下的条件漏检率，而非只统计 shield 拒绝次数。
+
+## Caveats
+
+机器人 shield 没有深度占据图或力传感，因此不能认证碰撞与接触力安全。高层仍慢；Max 的任务程序、停止条件、校准先验限制了公平对比，不能当作完整 Agent Track 验收。
+
+## Historical Reading Chain
+
+- **FIRST** — [Code as Policies (2022)](https://arxiv.org/abs/2209.07753)：生成闭环控制程序。
+- [SayCan (2022)](https://arxiv.org/abs/2204.01691)：语言规划与技能可行性。
+- [Safety Handshakes (2026)](https://arxiv.org/abs/2612.27056)：分层安全契约与时间约束。
+
+## Reading checklist
+
+- [ ] 区分 program、learned policy、guard 和 shield。
+- [ ] 检查 Fig. 3 的仿真暂停假设。
+- [ ] 区分 Fast 受控结果与 Max ceiling。
+- [ ] 列出 shield 未覆盖的物理风险。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.39739v1)，核查 §3.2、§4.2–4.7、Fig. 2/3/7 描述及 limitations。未独立复现；原图仅链接。
