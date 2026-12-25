@@ -1,0 +1,70 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Quantum melting and Pomeranchuk effect of zero-field Wigner solids"
+authors: "Boliang Liu, Simon Munyan, Sina Ahadi, Erez Berg, Susanne Stemmer"
+date: "2026-12-26"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/pdf/2611.18532"
+notionUrl: "https://app.notion.com/p/4407dd5567ec819ebaa4ea06600fd9a3"
+summary: "低场 Hall 液体升温重入 Wigner 固体，揭示能量与自旋熵的竞争。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+低场 Hall 液体升温重入 Wigner 固体，揭示能量与自旋熵的竞争。
+
+<ReadingPath quick={["Fig. 4","Fig. 6"]} standard={["Fig. 2–4","Discussion","Fig. 5–6"]} deep={["Reddy & Fu","两能级配分函数","输运判据与替代熵源"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Low T: Hall liquid</text><text x="320" y="50">Spin entropy: solid</text><text x="542" y="50">High T: melts</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+教学模型：令固体与液体的零温能量差为 $\Delta E=E_s-E_l$，低温液体占优时 $\Delta E>0$。若固体有更多自旋熵，$\Delta F=\Delta E-T\Delta S$ 可变负。有限磁场下，取自旋双能级能量为 0 与 $\Delta_Z=g\mu_B B$，相对于基态的自由能修正为
+
+$$
+f_s(T)=-k_BT\ln(1+e^{-\Delta_Z/(k_BT)}).
+$$
+
+$B=0$ 时化为 $-k_BT\ln 2$；强磁场下自旋冻结，修正趋近零。此为独立自旋近似，不是完整 Wigner 固体模型。Hall 液体因能隙较大，低温热激发受抑制。
+
+<details><summary>自测：为什么升温可能先冻结、再熔化？</summary><p>中间温区局域自旋的熵收益可能胜过液体的零温能量优势；更高温度下电荷自由度、热涨落等使固体失稳。仅用自旋双能级公式不能预测高温熔化。</p></details>
+
+## Key figures
+
+- [Fig. 4, PDF 第10页](https://arxiv.org/pdf/2611.18532#page=10)：B=0.35 T 的电阻温度线迹。关注 ν≈1 的重入区域，以及升温后再次熔化的趋势。
+- [Fig. 5, PDF 第12页](https://arxiv.org/pdf/2611.18532#page=12)：液体在整数填充处的能量 cusp，与固体能量比较。
+- [Fig. 6, PDF 第14页](https://arxiv.org/pdf/2611.18532#page=14)：Zeeman/cyclotron gaps、自由能修正与示意相图。截图接口失败，以上按正文和图注导读，并非视觉逐 panel 验证。
+
+## Authors report
+
+电子侧在 0.35 T、约 0.4 K 出现重入固体，约 1 K 后熔化。空穴侧 ν=−1 的 Hall 液体在约 3.3 T 出现，没有同样的重入现象。作者用 g≈10、Zeeman gap≈0.2 meV 和 cyclotron gap≈2 meV 的估计说明为何低场固体可从自旋熵获益。
+
+## AI interpretation
+
+这个结果提供了从温度、磁场与载流子密度三个控制变量理解能量–熵竞争的案例。对莫尔体系可以考虑用平行磁场改变自旋 Zeeman 能量并尽量减少垂直轨道量子化变化，作为机制区分实验的出发点，而非原文已验证结果。
+
+## Caveats
+
+输运识别相不等于直接成像晶格，自旋熵没有被直接测量；g 因子与相互作用有不确定性。条纹或泡状相的构型熵也可能参与。期刊 early version 未逐项比对。
+
+## Historical Reading Chain
+
+- **FIRST** — [Reddy & Fu, Quantum melting a Wigner crystal into Hall liquids (2026)](https://doi.org/10.1103/xt9w-8dg7)：整数填充液体能量降低的直接理论前作。
+- [Spivak & Kivelson (2004)](https://doi.org/10.1103/PhysRevB.70.155114)：电子微乳液及自旋熵 Pomeranchuk 机制。
+
+## Reading checklist
+
+- [ ] 区分零场固体、有限场 Hall 液体与重入固体。
+- [ ] 推导双能级配分函数。
+- [ ] 比较电子和空穴侧的磁场尺度。
+- [ ] 列出输运判据不能证明的事情。
+
+## Sources and attribution
+
+[arXiv v1 PDF](https://arxiv.org/pdf/2611.18532)，核查结果、Discussion、Fig. 2–6 图注；[期刊 early version](https://doi.org/10.1038/s41535-026-00969-2)。原图只链接，不复制；图示为 AI 教学概念。未独立复现。
