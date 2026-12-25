@@ -1,0 +1,72 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "RSIBench: Can AI Agents Improve Their Own Harnesses?"
+authors: "Yuxuan Zhang, Haoxiang Cao, Weicheng Gu et al."
+date: "2026-12-26"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.41450v1"
+notionUrl: "https://app.notion.com/p/4417dd5567ec812aac22d7f0a9d4b357"
+summary: "固定模型权重，让 Agent 继承自身 harness 修订，并用独立任务检验泛化。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+固定模型权重，让 Agent 继承自身 harness 修订，并用独立任务检验泛化。
+
+<ReadingPath quick={["Fig. 2","Table 2"]} standard={["§3.1–3.3","§4.1","§6"]} deep={["§4.3–4.5","Appendix B/D","固定 proposer 对照"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Current harness</text><text x="320" y="50">Propose and test edit</text><text x="542" y="50">Accept or retain</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+论文 Eq. 1–2：状态 $A_t=(M,H_t,L_t,B_t)$ 包括冻结模型、harness、历史与预算。当前 harness 收集训练轨迹并提出新版本。只有通过可编辑边界和启动检查，训练均分提高、至少两个任务改善且没有严重回归，候选才会被继承。测试任务不参与选择。
+
+Eq. 4 定义
+
+$$
+\Delta_{\rm RSI}=S_{D_{\rm test}}(H_T)-S_{D_{\rm test}}(H_0).
+$$
+
+这衡量 held-out 改进，不是每轮训练提升。作者划分 50 个训练和 50 个测试任务，四个域内各自均分。
+
+<details><summary>自测：训练分上升是否能证明递归自我改进？</summary><p>不能。需要独立测试，且要与冻结初始 proposer 的非递归搜索做预算匹配对照，才能隔离继承对后续改进的贡献。</p></details>
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.41450v1)：区别继承式与其他改进范式；训练分曲线包括被拒绝候选。
+- [Fig. 2](https://arxiv.org/html/2612.41450v1)：可编辑资源、执行、修订、验收与 held-out 测试。
+- [Table 2](https://arxiv.org/html/2612.41450v1)：比较各模型、任务域与成本，不能把整体均值当作每个域的改善。
+
+## Authors report
+
+7 个模型整体 held-out lift 均为正，平均 +3.75 pp。Opus 5 +8.33 pp、Kimi K3 +7.05 pp、GPT-5.5 +0.55 pp；GPT-5.5 在 Science 域反而 −8.33 pp。140 轮中接受 32 次修订。
+
+## AI interpretation
+
+对于 PAOS，可将 harness 版本与 task workflow 分开管理。先收集失败轨迹，再提出最小改动，用冻结的回归任务集检查改动，最后由独立保留集评估，而不是允许 Agent 修改验收标准。该建议是工程启发，并非论文证明的部署方案。
+
+## Caveats
+
+每模型–域只进行一次五轮搜索；小样本使估计不稳定。缺少固定初始 harness proposer 的对照，无法判定改进来自递归继承还是普通搜索。训练分缓存也会影响验收。未证明开放式、无限递归改进。
+
+## Historical Reading Chain
+
+- **FIRST** — [Automated Design of Agentic Systems (2024)](https://arxiv.org/abs/2408.08435)：以 meta-agent 搜索代码化 agent 设计，便于比较非递归搜索。
+- [GEPA (2025)](https://arxiv.org/abs/2507.19457)：轨迹反馈、反思和 prompt 演化。
+
+## Reading checklist
+
+- [ ] 画出训练选择和 held-out 评价的边界。
+- [ ] 计算 Table 2 中一个域的 lift。
+- [ ] 解释为何需要固定 proposer 对照。
+- [ ] 区分 harness 变化与模型权重变化。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.41450v1)，核查 §3、4.1、4.4、6 及 Fig.1–2、Table 1–2 描述；[项目](https://rsigym.org/)。原图仅链接，概念图为 AI 教学示意。未复现。
