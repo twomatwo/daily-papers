@@ -1,0 +1,71 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "The coherent layer breathing mode modulates exciton hybridization in a moiré heterobilayer"
+authors: "Armando Genco et al."
+date: "2026-12-27"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.41265v1"
+notionUrl: "https://app.notion.com/p/4417dd5567ec817d8d95c38336a3d892"
+summary: "层间呼吸振动可动态调节莫尔杂化激子的能量与隧穿耦合。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+层间呼吸振动可动态调节莫尔杂化激子的能量与隧穿耦合。
+
+<ReadingPath quick={["Fig. 2","Fig. 4"]} standard={["Fig. 1–4","§II.2","Discussion"]} deep={["Microscopic model in §IV.3","Alexeev 2019","Alternative spectral-shift mechanisms"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Pump excitation</text><text x="320" y="50">Layer breathing</text><text x="542" y="50">Exciton hybridization</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+教学简化模型：设层内和层间激子能量分别为 E_X、E_IX，耦合为 t。两能级反交叉的本征能量为
+
+$$
+E_\pm=\frac{E_X+E_{IX}}{2}\pm\sqrt{(\Delta/2)^2+t^2},
+\quad \Delta=E_X-E_{IX}.
+$$
+
+固定裸能级时，增强耦合使高能态上移、低能态下移；近共振时对耦合尤其敏感。呼吸振动改变层间距离，因而周期性调制隧穿。实际论文考虑莫尔能带折叠和三个 B 激子共振，不以此两能级模型代替微观拟合。
+
+<details><summary>自测：25% 是否意味着隧穿增加了 25%？</summary><p>不是。25% 是反射率振荡相对于最大非相干信号的比例；模型估计隧穿振幅约 0.85 meV，相对于平衡值 24 meV 约为 3.5%。</p></details>
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.41265v1)：比较 1.8° 与 12° 的静态反射谱，辨认三个高能杂化 B 激子共振。
+- [Fig. 2](https://arxiv.org/html/2612.41265v1)：比较泵浦探测反射率随能量和延迟的变化，小角度样品有明显相干振荡。
+- [Fig. 4](https://arxiv.org/html/2612.41265v1)：比较相隔半周期的导数形谱线以及能量随隧穿的变化。注意实验能移与模型反演量的区别。
+
+## Authors report
+
+作者报告呼吸模频率 0.61±0.01 THz，衰减时间 8.0±0.9 ps。高能杂化 B 激子能移振幅约 1.5 meV；在平衡隧穿 24 meV 附近用模型斜率 1.77 得到约 0.85 meV 的隧穿振幅。12° 样品相应振荡低于噪声。
+
+## AI interpretation
+
+这是以声子作为动态控制参数的实验范例：比静态扭角、电场和压力调节多一个时间维度。可考虑对照门电压调节失谐与压力调节隧穿，分离两种贡献。
+
+## Caveats
+
+反射谱不直接测量隧穿矩阵元；反演依赖微观模型。对照样品的无可见信号不等于严格零耦合。未独立复现、未穷尽附录。
+
+## Historical Reading Chain
+
+- **FIRST** — [Alexeev et al. 2019](https://arxiv.org/abs/1904.06214)：同材料静态共振杂化与扭角依赖。
+- [Dalal et al. 2026](https://doi.org/10.1038/s41467-026-80143-1)：莫尔集体振动与激子光谱；区别 phason 与呼吸模。
+
+## Reading checklist
+
+- [ ] 识别层内、层间与杂化激子。
+- [ ] 推导两能级反交叉及对 t 的导数。
+- [ ] 解释 Fig. 4 的相反谱线位移。
+- [ ] 区分光学信号振幅、能移和隧穿振幅。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.41265v1)，本轮核查关键正文、图注与结果；未复制原 Figure，概念图为 AI 教学示意，未独立复现。
