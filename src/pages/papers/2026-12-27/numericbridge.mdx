@@ -1,0 +1,72 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "NumericBridge: Mitigating Numerical Discrepancies in Existing GPU and NPU Stacks at Scale"
+authors: "Xinyuan Xie, Zheng Yu, Ruijie Zhang et al."
+date: "2026-12-27"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.41334v1"
+notionUrl: "https://app.notion.com/p/4417dd5567ec813c8c88d9930829e38c"
+summary: "以锁定验收规则、逐层定位和原任务回放诊断跨平台数值差异。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+以锁定验收规则、逐层定位和原任务回放诊断跨平台数值差异。
+
+<ReadingPath quick={["Fig. 3","Fig. 6","Table 2"]} standard={["§3–4","Fig. 5–7","Table 3"]} deep={["Appendix A.1","Fixed-prefix replay","Selection bias"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Lock comparison</text><text x="320" y="50">Localize mismatch</text><text x="542" y="50">Replay and verify</text></g></svg>
+
+*AI-generated explanatory diagram，概念流程，非论文数据。*
+
+## 核心机制
+
+先锁定比较条件与验收规则，离散量要求一致，连续量按数据类型设置容差。出现差异后从运行时变化到代码与算子逐步隔离，最后回放原始 workload。
+
+一个教学性的 logits 稳定性条件：令第一和第二名的分数差为 m，扰动满足无穷范数不超过 ε。若
+
+$$
+m>2\epsilon,
+$$
+
+则第一名不可能被第二名或其余候选超越。反之不保证一定翻转。均值 NLL 或 top-1 agreement 可能掩盖尾部分位和接近决策边界的变化。此不等式是教学推导，不是论文主定理。
+
+<details><summary>自测：两个栈输出 token 相同，是否意味着数值一致？</summary><p>否。argmax 相同不意味着概率相同，也不能保证采样行为一致。应在固定前缀下对比逐 token log probability、尾部误差和最坏张量，并把自由生成的后续反馈单独测量。</p></details>
+
+## Key figures
+
+- [Fig. 3](https://arxiv.org/html/2612.41334v1)：逐层诊断流程，注意固定代码后改变运行设置的对照。
+- [Fig. 6](https://arxiv.org/html/2612.41334v1)：平均 NLL、top-1 agreement 或全局 gradient cosine 与尾部、单层错误的对照；不要把全局平均通过当作全部坐标通过。
+- [Fig. 7](https://arxiv.org/html/2612.41334v1)：原 workload 回放对验收和崩溃恢复的意义。
+
+## Authors report
+
+12 月 14 日目录包含 1,109 cases、677 issues、279 validated repairs。Table 2 对 393 个基线不满足验收且获得验证修复的配对 workload 汇总，报告平均误差下降 83.5%，98.7% 满足验收。Table 3 中 266 个解决的问题对应 279 个修复，统计单位不同。
+
+## AI interpretation
+
+对平台差异研究有价值的是因果隔离和验收设计：固定模型、前缀和数据类型，改变单一实现因素，比较尾部误差；再分开考察自回归生成中的累积变化。高平均一致性不代表平台差异完全消失。
+
+## Caveats
+
+目录不是随机抽样；Table 2 条件化于已有验证修复的 workload，98.7% 不是所有问题的修复率，也不是所有平台的通用保证。不同硬件族覆盖不均。未独立复现。
+
+## Historical Reading Chain
+
+- **FIRST** — [Hardware and Software Platform Inference (2025)](https://proceedings.mlr.press/v267/zhang25u.html)：从输出研究计算平台差异。
+- [Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (2025)](https://arxiv.org/abs/2506.09501)：推理非确定性的数值来源，固定前缀对照的相关背景。
+
+## Reading checklist
+
+- [ ] 区分 case、issue、repair 和 workload。
+- [ ] 比较均值指标与尾部指标。
+- [ ] 推导 argmax 不翻转的充分条件。
+- [ ] 解释为什么已修复样本的验收率不能视为全目录修复率。
+
+## Sources and attribution
+
+[arXiv v1 正文](https://arxiv.org/html/2612.41334v1)，本轮核查关键正文、图注与结果；未复制原 Figure，概念图为 AI 教学示意，未独立复现。
