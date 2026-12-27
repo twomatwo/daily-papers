@@ -1,0 +1,73 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Resolving Higgs–Goldstone coupling with two-dimensional spectroscopy"
+authors: "Ekaterina Vlasiuk, Alex Gomez-Salvador, Eugene Demler"
+date: "2026-12-28"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.41426v1"
+notionUrl: "https://app.notion.com/p/4427dd5567ec8162a0f1fa5dfe1c3030"
+summary: "用二维非线性谱分离 Higgs 的特定衰变通道。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+线性谱只测到总展宽；二维相干谱利用两次激发与两个时间轴，在有限各向异性的双层反铁磁体中理论上可分离 Higgs 向两个 pseudo-Goldstone 模衰变和其他展宽。尚非实测。
+
+<ReadingPath quick={["Abstract","Fig. 2–3"]} standard={["Eq. 1–3","Two-pulse response","Fig. 1–3"]} deep={["Supplement I, IV–VI, IX","Keldysh diagrams","Historical papers"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Staggered pulses</text><text x="320" y="50">Higgs → two modes</text><text x="542" y="50">Rephasing spectrum</text></g></svg>
+
+*AI-generated explanatory diagram；概念示意，不是论文数据。*
+
+## 核心机制
+
+把有序参量写成纵向振幅与横向涨落：
+
+$$
+\boldsymbol\Phi=(r\sqrt N+\sigma,\boldsymbol\pi).
+$$
+
+四次势展开产生三次耦合 $\sigma\boldsymbol\pi^2$，因此振幅模可以衰变到一对横向模。易轴各向异性使横向模获得质量 $m$，在零总动量的理想模型中，能量阈值为 $M\geq 2m$，其中 $M$ 为 Higgs 质量。靠近阈值改变允许的衰变相空间。纵向与径向响应在严格无隙极限并不等价。
+
+两次脉冲间隔为 $\tau$，第二次脉冲后测量时间为 $t$；对两个时间分别 Fourier transform 获得二维谱。三阶交叉响应包含两次来自一个脉冲、一次来自另一个脉冲的贡献。Higgs 外部传播子筛选共振的横向模对响应。
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.41426v1)：先辨认双层模型、两个脉冲和线性谱；同一总 linewidth 可来自不同机制。
+- [Fig. 2](https://arxiv.org/html/2612.41426v1)：沿 $\omega_t=-\omega_\tau$ 的 ridge 随 Higgs 质量及各向异性改变。阅读沿 ridge 与垂直 ridge 的 cuts；在本文的模型条件下前者反映特定 Higgs 衰变宽度，后者反映横向模宽度。
+- [Fig. 3](https://arxiv.org/html/2612.41426v1)：额外自能导致反对角线切线高频侧更宽，低频侧基本不变。不能把所有不对称峰都认作同一衰变机制。
+
+## Authors report
+
+作者使用 Keldysh 微扰计算三阶响应；在尖锐 pseudo-Goldstone 模及指定模型下，rephasing peak 的延伸反映 Higgs 向横向模对的衰变宽度。附加现象学衰变通道产生不对称峰，提供区分展宽来源的理论方法。
+
+## AI interpretation
+
+类似于为多体谱学设计一个通道选择性观测量：不是仅测总寿命，而是增加能分离竞争机制的维度。可以考虑模拟不同通道时峰形是否可辨识，并研究仪器分辨率带来的限制。
+
+## Caveats
+
+有限易轴各向异性、微扰、有效场论及现象学额外自能是重要假设；没有证明真实材料中的所有展宽机制均可辨识。未独立复算或穷尽补充材料。
+
+<details><summary>自测：为什么线性谱难以分辨这两种衰变？</summary><p>两种过程都可能扩大同一个振幅模共振的总 linewidth。二维谱额外提供两个频率轴和峰形方向信息，但解释仍依赖模型。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Wan & Armitage 2019](https://doi.org/10.1103/PhysRevLett.122.257401)：spinon echo 如何提供线性谱缺失的寿命信息。
+- [Gazit, Podolsky & Auerbach 2013](https://doi.org/10.1103/PhysRevLett.110.140401)：临界附近 Higgs 模的可见性。
+- [Podolsky et al. 2011](https://arxiv.org/abs/1108.5207)：区分不同探针下振幅模谱学响应。
+
+## Reading checklist
+
+- [ ] 从四次势展开得到三次耦合。
+- [ ] 说明有限各向异性如何产生横向模质量。
+- [ ] 区分 Fig. 2 两个方向的展宽。
+- [ ] 说明 Fig. 3 额外自能的作用与假设。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.41426v1)。核查主文 Eq. 1–3、Fig. 1–3 正文与图注及讨论；原 Figure 仅链接，没有复制、裁剪或重画定量数据。
