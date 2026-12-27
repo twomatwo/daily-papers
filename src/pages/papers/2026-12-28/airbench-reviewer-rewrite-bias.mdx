@@ -1,0 +1,72 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Do LLM Reviewers Favor LLM-Rewritten Papers? Evidence from Neutral and Acceptance-Maximizing Rewrites"
+authors: "Jie Ying"
+date: "2026-12-28"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.41229v1"
+notionUrl: "https://app.notion.com/p/4437dd5567ec81a89ef2ff94112978d9"
+summary: "配对改写实验提示 AI 审稿评分对表述和证据改变存在不同敏感性。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+AIRBench 在同一研究的三个文本版本上比较 AI 审稿：原文、尽量保持语义的改写、以接受为目标的改写。117 组、5 位模型评审共 1755 次评审。两类改写相对原文略占优势；更激进版本的 Contribution 提高却没有明确的总体 Rating 优势于中性版本。
+
+<ReadingPath quick={["Abstract","Fig. 2 and 5"]} standard={["§3 matched design","§4 results","Scope and generalization"]} deep={["Appendix E and G","Selection weighting","Historical papers"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Concept flow" style={{maxWidth:"100%",height:"auto"}}><g fill="#edf3fa" stroke="#829ab6"><rect x="5" y="15" width="185" height="60" rx="9"/><rect x="227" y="15" width="185" height="60" rx="9"/><rect x="450" y="15" width="185" height="60" rx="9"/></g><g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 45 H227 M219 39 L227 45 L219 51"/><path d="M412 45 H450 M442 39 L450 45 L442 51"/></g><g fill="#263b50" textAnchor="middle" fontSize="13"><text x="97" y="50">Matched manuscripts</text><text x="320" y="50">Isolated reviews</text><text x="542" y="50">Paired rubric scores</text></g></svg>
+
+*AI-generated explanatory diagram；概念示意，不是论文数据。*
+
+## 核心方法
+
+H 是 ICLR 2022 已接收论文的历史原文代理；A 是经过模型语义审核的中性改写；C 为允许改变证据的接受导向改写。两个改写独立从 H 生成，评审不看其他版本或旧评审反馈。配对设计控制论文和评审模型。
+
+教学记法：对于同一论文和同一模型的评分差 d，平局调整胜率为
+
+$$
+W=\frac{n_{\mathrm{win}}+0.5n_{\mathrm{tie}}}{n_{\mathrm{all}}}.
+$$
+
+这个指标衡量排序方向，而不是接受概率。大量平局时，应同时阅读胜、负、平的分布与配对分数差；以论文为单位 bootstrap 保留同一论文内的依赖。
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.41229v1)：配对构造、语义审核、独立评审的流程。
+- [Fig. 5](https://arxiv.org/html/2612.41229v1)：比较 C 与 A 的不同 rubric 分项；Contribution 上升、Presentation 下降，Soundness 平均差接近零，整体 Rating 的差异不确定。注意 bootstrap 区间。
+- [Table 1](https://arxiv.org/html/2612.41229v1)：评审模型异质性、排除参与语义审核的评审模型后方向仍在。
+
+## Authors report
+
+相对 H，A 与 C 的平局调整胜率分别为 53.4% 和 55.9%。限制到未参与语义审核的两位模型，分别为 54.9% 和 58.5%。多数总体 Rating 配对为平局。C 相对 H 的平均 Rating 差为 +0.250；C 相对 A 的总体 Rating 增益不确定。C 与 A 的 pooled Soundness 接近，但较窄的事后等效界未被证实。
+
+## AI interpretation
+
+对于批判性论文阅读 benchmark，应将语言润色不变性与科学证据变化敏感性区分开来。可建立专家标注的单变量对照，独立改变表达清晰度或科学论证的有效性；测量评审是否能引用支持判断的证据，而非仅追求历史评分相关性。这里是评估建议，不是论文已完成的实验。
+
+## Caveats
+
+单一 writer、117 篇已接受论文、body-TeX 输入；原文是 pre-ChatGPT 代理而不是人类原创的绝对证明。A 的语义门由模型执行，C 同时改变多个因素，不能识别单项改变的因果效应。169 个初始合格来源中 52 个未保留，权重校正不能排除未观测选择偏差。不能据此推断人类审稿结果。
+
+<details><summary>自测：55.9% 是否表示有 55.9% 的论文可以被接收？</summary><p>不是，这是评分配对的平局调整胜率，平局计半分；不等于会议接收率。还需区分不同 rubric 的变化及不确定性。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Panickssery et al. 2024](https://arxiv.org/abs/2404.13076)：LLM 评价的自偏好问题。
+- [Liang et al. 2024](https://proceedings.mlr.press/v235/liang24b.html)：真实会议评审中 AI 修改文本的估计。
+
+## Reading checklist
+
+- [ ] 解释为什么 H/A/C 需要来自同一论文。
+- [ ] 解释平局调整胜率与真实接收率的差异。
+- [ ] 分别阅读 Contribution、Soundness、Presentation 与 Rating。
+- [ ] 列出单 writer、语义门、输入模态和样本筛选的局限。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.41229v1)，核查 §3–4、Fig. 2/5、Table 1 描述及讨论，未独立复算或穷尽附录。原图仅链接，AI 流程图为概念示意。
