@@ -1,0 +1,89 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Quantum optics with native excitations of a quantum magnet"
+authors: "Evgeny Pyshkin, Nikolai Pechuritsa, Yaromir Pizanov, Vladislav Poliakov, Leonid Levitov"
+date: "2026-12-29"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.41438v1"
+notionUrl: "https://app.notion.com/p/4437dd5567ec819cb9a3e2b523227ba0"
+summary: "用局域 Zeeman ramp 在理想临界 Ising 链中制备纯净的左右传播 Majorana 模。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+如何像量子光学制备单光子一样，制备量子磁体自身的传播激发？作者将临界横场 Ising 链的局域驱动映射到两通道 Majorana 散射，通过具有特殊解析性的散射相位产生一个占据的左右传播叠加模，而不附带额外激发云。理想结果尚不是可直接执行的有限链实验。
+
+<ReadingPath quick={["Abstract","Fig. 1","Eq. 16–20"]} standard={["Eq. 1–4","Eq. 10–20","Eq. 21–30 的物理限制"]} deep={["Eq. 35–38","Detector tomography","Parity and finite-drive caveats"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 150" role="img" aria-label="Conceptual scattering and outgoing modes" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="15" y="20" width="610" height="110" rx="10" fill="#edf3fa" stroke="#829ab6"/>
+<path d="M40 78 H600" stroke="#8496a8" strokeWidth="2"/>
+<circle cx="320" cy="78" r="12" fill="#d18b43"/>
+<path d="M304 78 H100 M110 70 L100 78 L110 86 M336 78 H540 M530 70 L540 78 L530 86" stroke="#486b95" strokeWidth="3" fill="none"/>
+<g fill="#263b50" fontSize="14" textAnchor="middle"><text x="320" y="45">Local Zeeman drive</text><text x="180" y="108">Left channel</text><text x="460" y="108">Right channel</text></g>
+</svg>
+
+*AI-generated explanatory diagram；抽象通道示意，非原图或实际波形。两条箭头代表同一量子模的两个相干传播分量，不代表两个粒子。*
+
+## 核心机制
+
+横场 Ising Hamiltonian（Eq. 1）：
+
+$$
+H(t)=-J\sum_j\sigma_j^x\sigma_{j+1}^x-J'\sum_j\sigma_j^z-h(t)\sigma_0^z.
+$$
+
+Jordan–Wigner 变换将其写成二次 Majorana Hamiltonian。临界点 $J=J'$ 附近色散线性，低能局域驱动变成时变散射。设 $g=\lambda/(2v)$，Eq. 10–11 的散射矩阵是
+
+$$
+S=\frac{1}{1+g^2}\begin{pmatrix}1-g^2&2g\\-2g&1-g^2\end{pmatrix},
+\qquad q=\frac{1-ig}{1+ig}.
+$$
+
+合适的线性 ramp $\lambda(t)=2v(t-t_0)/\tau$ 产生单极点相位。相位傅里叶变换仅有一侧非平凡频率分量；能量混合核可分解为一个归一化能量模式和通道投影。Eq. 18–20 的正能量协方差为
+
+$$
+C(E,E')=f(E)f^*(E')|u\rangle\langle u|,\quad f(E)=\sqrt{2\tau}e^{-\tau E+iEt_0},
+\quad |u\rangle=(1,-i)^T/\sqrt 2.
+$$
+
+关键不只在通道投影秩一，而且能量函数归一化，故占据本征值为一。其他正能模式为空。多个相位因子可给出多个正交占据模，尽管原脉冲对应的波包未必正交。
+
+## Key figures
+
+- [Fig. 1：原论文图](https://arxiv.org/html/2612.41438v1)。先辨认局域激发、左右传播、探测的概念顺序；它不是测得的波包图。配合 Eq. 10–20 追踪散射与模式占据。
+- [Eq. 23 与 Eq. 36–38](https://arxiv.org/html/2612.41438v1) 是重要的补充阅读对象：前者给出两个波包的重叠，后者说明传播模式相干与局域自旋关联的不同距离依赖。不要从示意图推断实验 Bell fidelity。
+
+## Authors report
+
+在零温、线性色散、点散射模型内，单脉冲具有精确的纯净激发解；多脉冲能产生多个占据的正交模式。相干模式沿自由传播不会仅因空间分离而衰减。
+
+## AI interpretation
+
+这个构造与电子 leviton 的思想相通：与其事后滤掉额外激发，不如通过驱动的解析结构约束激发内容。后续可比较有界 ramp 和理想解的协方差谱，以及额外激发数量。
+
+## Caveats
+
+理想单 ramp 无界，多脉冲逆场可有奇点；有限链奇宇称补全、实际自旋探测器捕获均未解决。局域自旋相关不直接等于可操作 Bell 对；原模型是自由费米子临界点，不是一般相互作用磁体。未独立复算。
+
+<details><summary>自测：两个传播方向是否意味着两个独立粒子？</summary><p>不是。单脉冲的正能量协方差只有一个非零本征值，对应同一占据模式的左右相干叠加。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** — [Dubois et al. (2013), Minimal-excitation states for electron quantum optics using levitons](https://doi.org/10.1038/nature12713)：脉冲解析性与最小激发的电子实验。
+- [Pfeuty (1970), The one-dimensional Ising model with a transverse field](https://doi.org/10.1016/0003-4916(70)90270-8)：横场 Ising 链费米化及临界色散。
+
+## Reading checklist
+
+- [ ] 从 Ising Hamiltonian 辨认局域驱动项。
+- [ ] 理解正负能混合与激发产生。
+- [ ] 解释 Eq. 20 为何具有单位占据。
+- [ ] 区分模式相干、局域相关和探测器 Bell 对。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.41438v1)，CC BY 4.0；核查正文 Eq. 1–4、10–30、35–42 及 Fig. 1 的文字上下文。原图仅链接；教学 SVG 未复制原图或数据。
