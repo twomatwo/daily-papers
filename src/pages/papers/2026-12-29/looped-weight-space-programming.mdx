@@ -1,0 +1,83 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning"
+authors: "Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker et al."
+date: "2026-12-29"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.41432v1"
+notionUrl: "https://app.notion.com/p/4437dd5567ec81a7a875c6ee9d592e18"
+summary: "直接构造可循环执行算法的权重，检验表达能力与可训练性之间的差异。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+LLM 不必用自然语言一步步执行算法，也可以把单步更新规则编码为 Transformer 的权重。重复共享网络可在指定任务中完成长程算法；与相同架构的梯度训练对比，可研究算法存在性与训练可达性的差异。
+
+<ReadingPath quick={["Abstract","Table 1","Fig. 7"]} standard={["Section 2–4","Fig. 2–5","Gradient-descent controls"]} deep={["Appendix B and E","Weight perturbation","Size generalization and related work"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 140" role="img" aria-label="Conceptual recurrent algorithm" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="10" y="35" width="180" height="60" rx="8"/><rect x="230" y="35" width="180" height="60" rx="8"/><rect x="450" y="35" width="180" height="60" rx="8"/></g>
+<g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 65 H230 M221 58 L230 65 L221 72 M410 65 H450 M441 58 L450 65 L441 72"/><path d="M320 95 V125 H210 V15 H320 V35 M314 26 L320 35 L326 26"/></g>
+<g fill="#263b50" fontSize="13" textAnchor="middle"><text x="100" y="60">Maze tokens</text><text x="100" y="78">Cell states</text><text x="320" y="60">Attention + MLP</text><text x="320" y="78">Shared weights</text><text x="540" y="60">Fixed point</text><text x="540" y="78">Shortest path</text></g>
+</svg>
+
+*AI-generated explanatory diagram；算法机制示意，不是论文实验图。*
+
+## 核心机制
+
+每个迷宫格是一个 token。四个注意力头取上下左右的邻居状态，MLP 更新格子访问标记、距离模 3 和指针。算法先从目标扩展 BFS 波前，再从起点沿指针回溯最短路。
+
+循环网络可记为
+
+$$
+h^{(t+1)}=F_\theta(h^{(t)}).
+$$
+
+作者的 snapping 函数（Eq. 1）：
+
+$$
+\tau(z)=\operatorname{ReLU}(z)-\operatorname{ReLU}(z-1).
+$$
+
+在两端饱和为 0 和 1；构造权重让二值状态具有至少 0.5 的 preactivation 裕量。因此小于该裕量的局部误差不改变二值输出。注意这不是任意参数扰动的鲁棒性保证。
+
+<details><summary>自测：为什么单步 99% 正确仍可能无法走完迷宫？</summary><p>误差经过多轮状态更新累积，局部访问标记或指针错误可能破坏整个路径。Snapping 和精确邻居读取提供结构化的误差控制。</p></details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.41432v1)：观察 ReLU 差的饱和区及输入裕量；区分状态误差与权重误差。
+- [Fig. 3–5](https://arxiv.org/html/2612.41432v1)：builder 协议、格子隐藏状态、BFS 波前与回溯路径。builder 知道任务且可使用 DEV，不能使用梯度。
+- [Fig. 7–8](https://arxiv.org/html/2612.41432v1)：随机权重混合使构造解快速失效；作者报告梯度训练得到的模型对该种混合更耐受。不要把插值曲线解释成完整高维 loss landscape。
+
+## Authors report
+
+Maze-Hard 上构造权重达到 100% 测试正确率，指定同架构梯度训练为 0%。固定全部注意力权重后学习 MLP，逐轮 rounding 得到 97.7%，取消 rounding 后为 0%。构造模型在完成路径后达到固定点，继续循环不改变答案；多种算法任务具有更长输入上的测试泛化。
+
+## AI interpretation
+
+这个设计提供一个可控的科研对象：算法权重已知，故可以分别测量优化可达性、单步状态误差和长程任务成功率。可在固定架构下比较初始化、过程监督、量化与训练目标；特别值得考察局部状态稳定性和参数空间敏感性为何可能同时存在。
+
+## Caveats
+
+实验不证明一般 Transformer 无法通过梯度学会算法。任务特定 builder 获取算法知识，允许使用开发集，比较中的信息与计算预算不同。未独立复现或穷尽附录。报告中的性能只适用于相应任务和配置。
+
+## Historical Reading Chain
+
+- **FIRST** — [Thinking Like Transformers (2021)](https://proceedings.mlr.press/v139/weiss21a.html)：RASP 将注意力与前馈计算抽象成可编程原语。
+- [Tracr (2023)](https://arxiv.org/abs/2301.05062)：程序到权重的编译，以及可解释性的 ground truth。
+- [Universal Transformers (2018)](https://arxiv.org/abs/1807.03819)：跨深度共享计算与长度泛化。
+
+## Reading checklist
+
+- [ ] 画出一个格子的状态表示及四邻居读取。
+- [ ] 推导 snapping 的分段函数。
+- [ ] 解释 Fig. 7 和局部 snapping 裕量的区别。
+- [ ] 检查固定注意力、rounding 和普通训练的对照。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.41432v1)。核查 Section 2–5、Fig. 2–5、7–8 的正文与图注以及 Table 1；原图仅链接，未复制或重绘定量实验曲线。SVG 与自测为 AI 教学内容。
