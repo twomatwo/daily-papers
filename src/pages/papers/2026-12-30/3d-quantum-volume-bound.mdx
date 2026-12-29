@@ -1,0 +1,77 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Quantum Geometric Bound in 3D Class-AII Topological Insulators"
+authors: "Wenyun Wu, Zhongbo Yan"
+date: "2026-12-30"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.40804v1"
+notionUrl: "https://app.notion.com/p/4417dd5567ec81198212d76d66ff4ce0"
+summary: "三维强 Z₂ 拓扑对四带绝缘体的量子体积施加可饱和的下界。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+三维强拓扑绝缘体的拓扑不变量不能直接通过局域 Berry 曲率积分表达。作者利用参考态构造局域 Chern–Simons 密度并取平均，证明四带 AII 类体系的量子体积有严格下界，而且可以构造精确饱和的有限程晶格模型。
+
+<ReadingPath quick={["Abstract","Eq. 9","Fig. 1"]} standard={["Section II.1–II.3","Eq. 24","Section III"]} deep={["Supplement B–D","Section IV–V","Historical papers"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 145" role="img" aria-label="Conceptual proof flow" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="10" y="35" width="180" height="70" rx="8"/><rect x="230" y="35" width="180" height="70" rx="8"/><rect x="450" y="35" width="180" height="70" rx="8"/></g>
+<g stroke="#486b95" strokeWidth="2" fill="none"><path d="M190 70 H230 M222 63 L230 70 L222 77 M410 70 H450 M442 63 L450 70 L442 77"/></g>
+<g fill="#263b50" fontSize="13" textAnchor="middle"><text x="100" y="61">Occupied projector P(k)</text><text x="100" y="80">Metric / CS density</text><text x="320" y="61">Reference-state average</text><text x="320" y="80">Local inequality</text><text x="540" y="61">Integrate over BZ</text><text x="540" y="80">Strong Z2 bound</text></g>
+</svg>
+
+*AI-generated explanatory diagram：证明逻辑示意，不是论文原图。*
+
+## 核心机制
+
+在固定周期轨道基底下，价带投影算符 P 对动量的导数刻画占据子空间的变化。论文 Eq. 7–9：
+
+$$
+g_{ij}=\frac12\operatorname{Tr}(\partial_iP\partial_jP),\qquad
+\mathcal V_Q=\int_{\mathrm{BZ}}\sqrt{\det g}\,d^3k
+\geq \frac{\pi^2}{\sqrt2}\nu_0 .
+$$
+
+量子体积元是三个投影导数的 Gram 体积；如果层间完全解耦，沿堆叠方向的导数为零，因此三维量子体积为零。强拓扑与弱拓扑在这里有清楚区别。
+
+二维情形可直接使用局域曲率不等式，而三维 Chern–Simons 密度具有规范依赖。作者通过价带和导带投影参考态，在固定动量处平均绝对密度，得到 Eq. 24 的局域界，再利用强 Z₂ 非平凡时两子空间的 Chern–Simons 积分半整数性质推导下界。
+
+<details><summary>自测：为什么非零量子度规不保证非零三维量子体积？</summary><p>度规可能秩不足三，例如解耦二维层；即使面内量子度规非零，行列式仍为零。</p></details>
+
+## Key figures
+
+- [Fig. 1(a)](https://arxiv.org/html/2612.40804v1)：读出横轴 Dirac 质量和纵轴归一化量子体积；区分体能隙闭合处与强拓扑区。数值结果位于下界以上。
+- [Fig. 1(b,c)](https://arxiv.org/html/2612.40804v1)：比较普通模型和饱和模型在扰动下的体积与 Abelian Berry 曲率积分。不要将曲率为零误作饱和的充分条件。
+
+## Authors report
+
+四带模型中，构造的归一化 Dirac 向量恰好覆盖一次单位三球，因此体积为其体积除以 2√2，得到 V*=π²/√2≈6.9788642。普通 Dirac 模型 m=2 的量子体积约 8.459，虽同样曲率为零，却不饱和。作者还将结果推广至满足特定对称条件的 axion insulators。
+
+## AI interpretation
+
+这个证明说明几何变化的大小与拓扑指标的联系不局限于二维 Chern bands。尤其有学习价值的是将规范依赖的局域表达替换为参考态平均后的可比较量。可以从两带 Chern 模型开始，数值计算投影度规，再过渡至四带三维模型。
+
+## Caveats
+
+四带、固定周期基底及 Abelian Chern–Simons 积分等条件十分关键。半量子化 Chern–Simons 积分本身不足以保证正的量子体积；论文 Section V 给出反例。未证明任意多带体系的相同下界，亦非实验测量。
+
+## Historical Reading Chain
+
+- **FIRST** — [Universal Wilson Loop Bound of Quantum Geometry (2025)](https://arxiv.org/abs/2501.00100)：二维 Z₂ 量子几何下界。
+- [Relating the topology of Dirac Hamiltonians to quantum geometry (2022)](https://arxiv.org/abs/2106.00800)：Dirac 模型的 Chern 数、绕数与量子体积。
+
+## Reading checklist
+
+- [ ] 从投影算符推导度规和 Gram 行列式。
+- [ ] 区分规范不变的体积元与规范依赖的局域 CS 密度。
+- [ ] 理解 Eq. 24 如何积分得到 Eq. 9。
+- [ ] 解释 Fig. 1 的下界和饱和条件。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.40804v1)。阅读范围为正文关键段落、公式与 Fig. 1 图注，未独立验证全部补充证明。原图仅链接；SVG 与自测为 AI 教学内容。
