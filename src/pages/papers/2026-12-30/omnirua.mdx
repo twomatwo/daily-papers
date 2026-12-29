@@ -1,0 +1,84 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "OmniRUA: A Unified Model for Real-Time and Full-Duplex Robot-Use Agents"
+authors: "Yixiang Zhu, Chenxi Xu, Jiangtao Xu et al."
+date: "2026-12-30"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/html/2612.45239v1"
+notionUrl: "https://app.notion.com/p/4457dd5567ec8196b432f93c2857aa30"
+summary: "以早退出、异步缓存补全和有限记忆协调持续感知与深层规划。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+机器人执行动作时仍需感知新事件和听取中断命令。OmniRUA 通过共享混合骨干中的快速监测与按需深层规划减少等待。论文最值得关注的不只是速度，而是不同计算深度之间的状态一致性，以及动态 benchmark 仍然失败的局限。
+
+<ReadingPath quick={["Fig. 1","Table 4","Limitations"]} standard={["Sections 3.2–3.4","Fig. 3","Table 2"]} deep={["Appendix A.3","Appendix A.6","Concurrency and parity"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 180" role="img" aria-label="Conceptual adaptive-depth model" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="10" y="55" width="155" height="60" rx="8"/><rect x="215" y="20" width="190" height="60" rx="8"/><rect x="215" y="105" width="190" height="60" rx="8"/><rect x="465" y="55" width="165" height="60" rx="8"/></g>
+<g stroke="#486b95" strokeWidth="2" fill="none"><path d="M165 85 H190 V50 H215 M190 85 V135 H215 M405 50 H435 V85 H465 M405 135 H435 V85 M310 80 V105"/></g>
+<g fill="#263b50" fontSize="13" textAnchor="middle"><text x="87" y="79">Vision + audio</text><text x="87" y="97">Streaming input</text><text x="310" y="45">Mid-depth monitor</text><text x="310" y="63">Routine early exit</text><text x="310" y="130">Lazy KV backfill</text><text x="310" y="148">Triggered deep pass</text><text x="547" y="79">Interrupt / replan</text><text x="547" y="97">Robot execution</text></g>
+</svg>
+
+*AI-generated explanatory diagram：计算分支概念示意，不是原论文架构图。*
+
+## 核心机制
+
+常规帧在中层提前退出，不缓存这些帧时不需要补全。需要保留的前缀则存储退出层激活，后台按因果顺序计算高层缓存和循环状态；深层规划读取这些状态前必须同步。对于相同前缀、初始状态、位置及 mask，精确算术下 Eq. 7 有：
+
+$$
+\mathcal K^{\mathrm{split}}(X_{1:T})=\mathcal K^{\mathrm{full}}(X_{1:T}).
+$$
+
+这不表示浮点实现必然 bit-exact。后台计算也不是免费消失；它转移了前台负担。
+
+Tiered-KV 记忆采用指令预算 B、最多 W 帧、每帧最多 V 个 token：
+
+$$
+T_F\le B+V\min(F,W)\le B+VW.
+$$
+
+固定预算下，随流长度 F 增长的缓存空间有界。它不等价于保存完整历史。
+
+<details><summary>自测：后台计算来不及完成，深层规划可以立即读取缓存吗？</summary><p>不可以。需要同步等待未完成的工作；否则高层状态和保留前缀不一致。</p></details>
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.45239v1)：比较停等式推理和连续流式执行；区分常规监测、触发事件与上层缓存补全。
+- [Fig. 3](https://arxiv.org/html/2612.45239v1)：比较音频梯度稳定性、退出层速度和准确率、固定预算内存；不要把监测分类准确率视为碰撞避免率。
+- [Fig. 4 / Table 4](https://arxiv.org/html/2612.45239v1)：区分代表性运行的延迟遥测与独立三十次试验的成功率。
+
+## Authors report
+
+9B BF16 单 RTX 5090 实机代表性运行监测 27–35 Hz，音频块就绪到发出停止命令 57–85 ms，重新规划 0.31–1.07 s。六项任务各 30 次，共 167/180 成功。8K 前缀的前台补全相对完整重算加速 3.8×（9B）及 5.8×（27B），不含后台工作。RUABench Dyn-17 中所有被评估模型的任务成功率均为零。
+
+## AI interpretation
+
+该架构说明动态机器人监测可以与低频深层推理共享模型，却不证明独立 Safety Shield 已无必要。值得对比共享骨干和独立监督在感知相关错误、排队延迟及过期决策上的差别。评测应记录事件发生、观测到达、判断、命令和物理停止的时间戳。
+
+## Caveats
+
+停止命令耗时不包含音频采集与机械制动；不能称为端到端停止时间。9B 全深度生成在指定闲聊实验仍有 6.25% 误停止；动态 benchmark 的零任务成功率表明泛化仍有限。未独立复现，未穷尽所有附录。
+
+## Historical Reading Chain
+
+- **FIRST** — [LiveRUA (2026)](https://arxiv.org/abs/2612.34811)：直接连续感知和实时交互前作。
+- [Fast-RUA (2026)](https://arxiv.org/abs/2612.06021)：紧凑推理与三维工具。
+- [The Harness (2026)](https://arxiv.org/abs/2612.39739)：程序反应层与独立固定安全边界。
+
+## Reading checklist
+
+- [ ] 区分普通帧与保留前缀的缓存行为。
+- [ ] 理解 Eq. 7 的等价条件和同步点。
+- [ ] 推导固定预算下的缓存上界。
+- [ ] 逐项确认 Table 4 的延迟定义。
+- [ ] 对照 Appendix A.6 的动态任务失败与监测分数。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.45239v1)。核查正文 §3–5、Fig. 1/3 图注及 Table 2/4、动态任务附录相关段落。原图仅链接；SVG 和折叠自测为 AI 教学内容。
