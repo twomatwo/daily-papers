@@ -1,0 +1,86 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Positive Quantum Geometry in Bosonic Bogoliubov Systems"
+authors: "Erlend Syljuåsen"
+date: "2026-12-31"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.39829v1"
+notionUrl: "https://app.notion.com/p/4417dd5567ec81d3a04fdcb4503755fc"
+summary: "将玻色 BdG 量子几何的正负范数扇区分离，构造真正非负的距离并恢复拓扑界。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+玻色 BdG 的正则变换保持的是不定范数，而不是通常的欧氏内积。因此原 symplectic quantum metric 可以有负本征值。作者分离正、负范数中间态，重新组合成正半定度规，并将它与多体态距离和跃迁谱联系起来。
+
+<ReadingPath quick={["Abstract","Fig. 1(b–d)"]} standard={["Eq. 1–8","Fig. 1","Many-body metric"]} deep={["Supplement A–C","Transition spectroscopy","Historical papers"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 180" role="img" aria-label="Positive and negative norm sectors" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="10" y="55" width="180" height="65" rx="8"/><rect x="232" y="8" width="176" height="65" rx="8"/><rect x="232" y="105" width="176" height="65" rx="8"/><rect x="450" y="55" width="180" height="65" rx="8"/></g>
+<g fill="#263b50" fontSize="14" textAnchor="middle"><text x="100" y="80">Bosonic BdG</text><text x="100" y="100">Indefinite metric</text><text x="320" y="34">Positive sector</text><text x="320" y="54">G+ ≥ 0</text><text x="320" y="130">Negative sector</text><text x="320" y="150">G− ≤ 0</text><text x="540" y="80">Positive metric</text><text x="540" y="100">G+ − G−</text></g>
+<g fill="none" stroke="#486b95" strokeWidth="2"><path d="M190 80 L232 40 M190 95 L232 137 M408 40 L450 80 M408 137 L450 95"/></g></svg>
+
+*AI-generated explanatory diagram；不是论文原图。*
+
+## Core mechanism
+
+在 Nambu 表示中，玻色正则对易关系要求 Bogoliubov 变换保持 Σz，而非单位矩阵。对正范数选定模式构造投影 P，把补空间按范数拆分。论文 Eq. 4：
+
+$$
+Q^\pm_{\mu\nu}=\operatorname{Tr}[(\partial_\mu P)C^\pm(\partial_\nu P)].
+$$
+
+正负扇区分别为半正定及半负定。其对称实部给出两种组合：
+
+$$
+G=G^++G^-,\qquad G^{\rm pos}=G^+-G^-.
+$$
+
+沿任意参数方向，正贡献若为 a、负贡献为 −b（a,b≥0），原度规为 a−b，正度规为 a+b。两者只在负范数贡献为零时相同；这不是对负本征值取绝对值。
+
+<details><summary>自测：如果 a=1、b=2，两个度规分别是多少？</summary><p>原度规 −1，正度规 3。这个教学算例不是原论文数值。</p></details>
+
+Eq. 7 的二维全局界（体积定义见 Eq. 8）：
+
+$$
+|\mathrm{Ch}|\leq (V^++V^-)/\pi\leq V^{\rm pos}/\pi\leq W^{\rm pos}/(2\pi).
+$$
+
+这里 V− 使用负扇区的二维度规行列式；负扇区贡献在无 pairing 的数守恒极限消失。
+
+## Key figures
+
+- [Fig. 1(a,b)](https://arxiv.org/html/2612.39829v1)：先识别正范数能带和负范数 Nambu 伙伴，再比较沿高对称路径的两种度规迹。Γ 附近原度规迹为负，足以否定其半正定性。
+- [Fig. 1(c,d)](https://arxiv.org/html/2612.39829v1)：(c) 横轴 flux，检查拓扑变化两侧的界；(d) 改变 pairing 强度，观察负范数扇区体积的出现。不能据此推断任意体系的度规都饱和界。
+
+## Authors report
+
+对稳定二次玻色 Hamiltonian，作者推导 sector-resolved bounds，并在 kagome 模型数值展示。多体态的正定内积使其度规由带占据权重的正贡献组成。真空上增加一个准粒子的多体度规增量恰是新正度规；作者据此提出比较真空与单准粒子态的跃迁率。
+
+## AI interpretation
+
+这是从“选择正确的几何对象”恢复数学不等式的例子。可以在同一 BdG 模型改变 pairing，分别计算 G 与 Gpos，检查负本征值、拓扑量和数守恒极限，再研究在光谱中如何区分 number-conserving 与 pair transitions。
+
+## Caveats
+
+理论结论依赖于可定义相应 Bogoliubov 模和投影；拓扑积分还需隔离模式及闭二维参数空间。跃迁谱是实验建议，不是已经完成的测量。未独立复算数值或完整证明。
+
+## Historical Reading Chain
+
+- **FIRST** — [Tesfaye & Eckardt, Quantum geometry of bosonic Bogoliubov quasiparticles (2024/2025)](https://arxiv.org/abs/2406.12981)：SQGT 的原始定义及谱学读出。
+- [Ozawa & Mera, Relations between topology and the quantum metric for Chern insulators (2021)](https://arxiv.org/abs/2103.11582)：普通正半定量子几何与 Chern 数的界。
+
+## Reading checklist
+
+- [ ] 理解 paraunitary 变换和不定范数。
+- [ ] 推导 Gpos 的正性及数守恒极限。
+- [ ] 用 Fig. 1(b) 解释为什么迹为负足以否定正性。
+- [ ] 理解真空扣除的谱学测量。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.39829v1)。核查正文核心公式、图注、结论及部分补充推导。原图版权未核实允许再分发，故仅链接；示意图和自测为 AI 教学内容。
