@@ -1,0 +1,78 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "What Does a Training Token Buy? Contextual Information Gain Beyond Perplexity Across Open Model Suites"
+authors: "Anton Kovalev, Raphael Anaadumba, Nazim A. Belabbaci, Mohammad Arif Ul Alam"
+date: "2026-12-31"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.45730v1"
+notionUrl: "https://app.notion.com/p/4467dd5567ec818ab25fdffeefe838a7"
+summary: "把预训练损失拆成无条件 token 预测与上下文增益，研究模型究竟在学习什么。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+相同的 loss 下降可能来自更准确的 token 频率先验，也可能来自对上下文的更好利用。作者分析公开训练 checkpoint，并用模型在大量参考上下文上的平均预测作为无条件基线，区分这两种收益。
+
+<ReadingPath quick={["Abstract","Fig. 1"]} standard={["Section 3","Fig. 1–2","Section 9"]} deep={["Appendix B","Size-effect robustness","Pythia and Chinchilla"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 165" role="img" aria-label="Two paths to reducing loss" style={{maxWidth:"100%",height:"auto"}}>
+<g fill="#edf3fa" stroke="#829ab6"><rect x="10" y="49" width="180" height="65" rx="8"/><rect x="230" y="8" width="180" height="60" rx="8"/><rect x="230" y="97" width="180" height="60" rx="8"/><rect x="450" y="49" width="180" height="65" rx="8"/></g>
+<g fill="#263b50" fontSize="13" textAnchor="middle"><text x="100" y="75">Training tokens</text><text x="100" y="95">Lower held-out loss</text><text x="320" y="34">Token prior</text><text x="320" y="53">Reference surprisal</text><text x="320" y="122">Context use</text><text x="320" y="141">Information gain</text><text x="540" y="75">Loss = prior − gain</text><text x="540" y="95">Separate mechanisms</text></g>
+<g fill="none" stroke="#486b95" strokeWidth="2"><path d="M190 74 L230 38 M190 91 L230 127 M410 38 L450 74 M410 127 L450 91"/></g></svg>
+
+*AI-generated explanatory diagram；不是实测曲线。*
+
+## Mechanism
+
+令模型的条件预测为 q(x|c)，参考上下文分布上的平均预测为 qbar(x)。以 bit 为单位：
+
+$$
+\bar q(x)=\frac1N\sum_i q(x|c_i),\qquad
+s_{\rm ref}=-\log_2\bar q(x),\quad s_{\rm ctx}=-\log_2 q(x|c).
+$$
+
+$$
+\mathrm{CIG}(x,c)=s_{\rm ref}-s_{\rm ctx}=\log_2\frac{q(x|c)}{\bar q(x)}.
+$$
+
+取测试样本平均后，损失等于参考 surprisal 减去 CIG。参考分布不是 BOS 后的单次预测；有限参考集合的覆盖不足会引入系统误差。跨 tokenizer 比较应使用 bit per byte，而非直接比较每 token loss。
+
+<details><summary>自测：如果参考概率为 1/16，上下文概率为 1/4，CIG 是多少？</summary><p>参考 surprisal 为 4 bit，条件 surprisal 为 2 bit，因此增益为 2 bit。教学假设，非论文数据。</p></details>
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.45730v1)：左图比较参考样本未覆盖比例与无条件项的表观漂移，右图比较 Pythia 初期与后期参考项对 loss 变化的贡献。先确认 reference coverage，再解释模型学习阶段。
+- [Fig. 2](https://arxiv.org/html/2612.45730v1)：横轴匹配的训练 token 数，纵轴局部 size effect；注意置信区间、对称 log 轴及重叠窗口造成的相关性。零线是 additive scaling form 的预测。
+
+## Authors report
+
+作者分析七个模型家族的 790 个 checkpoint 与 206 篇 held-out 文本。Pythia 初始 1000 步中，无条件项解释 loss 降幅的 40–54%；词汇覆盖足够的参考下，后期 15 组中的 13 组贡献低于 3%。在三个学习率和数据混合保持不变的窗口中，达到约 37–173 倍 Chinchilla 预算仍观察到 loss 下降。四个模型尺寸序列中较大模型在匹配 token 数处具有较大的每次翻倍收益。
+
+## AI interpretation
+
+这给训练语料控制实验提供了额外观测量。可保持 unigram 分布不变而打乱长程依赖，再保持上下文结构的同时改变目标词频，跟踪 sref、CIG 与任务能力。注意 CIG 依赖参考分布，不能直接解释成真实数据的互信息或知识存储量。
+
+## Caveats
+
+公开训练轨迹并非预先随机化实验；学习率、数据阶段、模型尺寸可能共变。固定计算预算的最优点并不意味着固定模型在此之后停止获益。早晚期划分和 173 倍结论只适用于作者检查的设置，不是新的普适最优 scaling law。未独立复现。
+
+## Historical Reading Chain
+
+- **FIRST** — [Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling (2023)](https://arxiv.org/abs/2304.01373)：同数据顺序和多 checkpoint 的研究基础。
+- [Training Compute-Optimal Large Language Models (2022)](https://arxiv.org/abs/2203.15556)：固定预算的最优分配，与固定模型继续训练的问题不同。
+- [PolyPythias (2025)](https://arxiv.org/abs/2503.09543)：用多 seed 检验预训练轨迹的稳健性。
+
+## Reading checklist
+
+- [ ] 从两个 surprisal 推导 CIG。
+- [ ] 理解为什么要用大量参考上下文而不是 BOS。
+- [ ] 解释 Fig. 1 的覆盖误差与训练阶段。
+- [ ] 区分 Fig. 2 的局部斜率和固定预算 scaling。
+
+## Sources and attribution
+
+[arXiv v1](https://arxiv.org/html/2612.45730v1)。核查正文关键段落、Fig. 1–2 图注、局限。原文标示 CC BY 4.0；本页仍仅链接原图。SVG 和自测为 AI 教学内容。
