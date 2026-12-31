@@ -1,0 +1,70 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Minimal Quantum Geometry for Disordered Systems"
+authors: "Zachary Ducorsky, Jacob Shapiro"
+date: "2027-01-01"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.45867v1"
+notionUrl: "https://app.notion.com/p/4467dd5567ec81a1bc95fde7ca616a99"
+summary: "无序平带两电子输运由经过有界位置修正后的最小量子度规决定。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+无序平带两电子输运由经过有界位置修正后的最小量子度规决定。
+
+<ReadingPath quick={["Abstract","Theorem 3.11"]} standard={["§2.2","§3.5","§5.4–5.5"]} deep={["Theorem 3.10–3.13","§4.3","Appendix B"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Conceptual flow" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="5" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="75" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Flat-band projector P</text><path d="M145 47 H165" stroke="#486b95" strokeWidth="2"/>
+<rect x="165" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="235" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Coordinate correction</text><path d="M305 47 H325" stroke="#486b95" strokeWidth="2"/>
+<rect x="325" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="395" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Infimum of metric</text><path d="M465 47 H485" stroke="#486b95" strokeWidth="2"/>
+<rect x="485" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="555" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Pair Drude response</text>
+</svg>
+
+*AI-generated explanatory diagram；概念图，非论文原图或数据。*
+
+## Core mechanism
+
+投影到时间反演相关的两个平带，考虑局域吸引下的一对电子。位置坐标修正为 $Y_i^\varphi=X_i+M_{\varphi_i}$，其中修正为有界实函数（可依赖位置和轨道）。作者 Eq. 3.54：
+
+$$
+\mathcal D_{ii}^{H_{\rm flat}}=\mu q_{\rm pair}^{2}\inf_{\varphi_i}G(Y_i^\varphi,Y_i^\varphi).
+$$
+
+实空间度规是投影矩阵元模平方加权的坐标差平方的体积平均（见 Eq. 3.56 前的定义）。修正改变几何表述而非实际施加无序势；最优条件对应修正后的局域电流源项消失于体积平均。作者用正则化 Laplacian 逆证明下确界，即使没有有界极小元也成立。
+
+## Key results instead of figures
+
+HTML v1 未见编号 Figure；不虚构图。阅读 [§3.5](https://arxiv.org/html/2612.45867v1#S3.SS5) Theorem 3.11 / 3.13：对二维非零 Chern 数，所有方向的 Drude 系数严格为正。阅读 [§5](https://arxiv.org/html/2612.45867v1#S5) Proposition 5.1：随机轨道混合的例子中未经修正的度规保持不变，但 Drude 张量迹下降。注意模型归一化。
+
+## Authors report
+
+在局域性、均匀配对及指定热力学极限下，投影两粒子 Drude 响应具有上述变分表达式。周期情形恢复已有 Cooper pair inverse mass 结果。
+
+## AI interpretation / caveats
+
+单个电子的未修正度规不充分决定无序系统的配对输运。可比较固定投影、不同轨道混合的数值例子，检查最小度规与响应。并非任意多粒子超流刚度定理，未独立复算或验证全部证明。本文无实测结果。
+
+<details><summary>自测：为什么必须说下确界而非最小值？</summary><p>允许的有界修正没有统一范数上界。趋近最优值的序列不一定收敛到一个有界修正。</p></details>
+
+## Historical Reading Chain
+
+- **FIRST** [Huhtinen et al. 2022](https://arxiv.org/abs/2203.11133) — 周期平带最小度规与配对质量。
+- [Peotta & Törmä 2015](https://arxiv.org/abs/1506.02815) — 平带超流权重与量子几何。
+- [Ozawa & Mera 2021](https://arxiv.org/abs/2103.11582) — Chern 数与度规约束。
+
+## Reading checklist
+
+- [ ] 能解释投影矩阵与实空间度规。
+- [ ] 能区分原度规、下确界和实际输运。
+- [ ] 理解 Theorem 3.13 的假设与结论。
+- [ ] 阅读至少一篇历史前作。
+
+## Sources and attribution
+
+[Minimal Quantum Geometry for Disordered Systems — arXiv HTML v1](https://arxiv.org/html/2612.45867v1). 依据选定正文、公式及可用图注核查；不复制任何原论文图片。教学示意与解释由 AI 撰写。
