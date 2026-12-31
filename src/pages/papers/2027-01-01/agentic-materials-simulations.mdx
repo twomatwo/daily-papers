@@ -1,0 +1,74 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Benchmarks, Skills and Workflows: Agentic AI for Materials Simulations"
+authors: "Guoyuan Liu, Aleksandr Poliukhin, Junfeng Qiao, Nicola Marzari"
+date: "2027-01-01"
+track: "B · AI for Science"
+paperUrl: "https://arxiv.org/html/2612.47202v1"
+notionUrl: "https://app.notion.com/p/4477dd5567ec8103b218e3466ab63fe0"
+summary: "材料模拟 Agent 的评测必须同时检验数值、科学过程和 HPC 效率。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+材料模拟 Agent 的评测必须同时检验数值、科学过程和 HPC 效率。
+
+<ReadingPath quick={["Abstract","Fig. 2–3"]} standard={["§II","Eq. 1","Fig. 3–5"]} deep={["Fig. 6–7","SI S2.1 rubric","Table S4"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Conceptual flow" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="5" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="75" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Task and crystal</text><path d="M145 47 H165" stroke="#486b95" strokeWidth="2"/>
+<rect x="165" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="235" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Agent + HPC</text><path d="M305 47 H325" stroke="#486b95" strokeWidth="2"/>
+<rect x="325" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="395" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Numerical Judge</text><path d="M465 47 H485" stroke="#486b95" strokeWidth="2"/>
+<rect x="485" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="555" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Independent Critic</text>
+</svg>
+
+*AI-generated explanatory diagram；概念图，非论文原图或数据。*
+
+## Core mechanism
+
+在 Quantum ESPRESSO 上运行能带和声子任务，分离执行 Agent、确定性数值 Judge 和 LLM Critic。Judge 检验结果及计算效率，Critic 根据轨迹和计算文件检查科学程序。Eq. 1：
+
+$$
+S=p_{\rm pass}\frac{A+E+V}{3}.
+$$
+
+$A$ 是参考量落在容差内的比例，$E$ 为已申报计算所占 CPU 分配时间比例，$V$ 为 rubric verdict。任务级关键违规令整个任务的 pass rate 为零。
+
+<details><summary>自测：若 A=0.99、E=0.6、V=0.9，但任务级关键违规，得分是多少？</summary><p>零。关键违规不是普通扣分项。教学算例，并非论文实际运行。</p></details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.47202v1) — 任务定义、HPC 执行、数值 Judge 与过程 Critic 的分离；图中的参考值是示意。
+- Fig. 3 — 横轴是总成本（对数尺度），纵轴是整体评分。比较 Pareto frontier，而非只比较准确率。
+- Fig. 5 — Ag2Ti4 结构容差错误、GaAs k 点采样误差、AlAs LO–TO 与收敛误差。错误参数可能产生表面可信的结果。
+- Fig. 7 — 同一轨迹的 Critic 判分存在模型和重复采样波动，不能把 LLM judge 当作绝对真值。
+
+## Authors report
+
+9 模型、3 个增强级别、2 类任务，共 54 次运行。任务包括 200 晶体能带和 10 材料声子。加入 skills 后平均数值准确率 95.2%→99.2%，成本 38.17→19.65 美元，但整体评分 70.7%→67.7%。加入 recipes 后平均计算效率从 35.7% 升至 59.0%。一个 GLM-5.3 运行准确率 99.0% 却因中间报告的不受支持数值而整体得零分。
+
+## AI interpretation / caveats
+
+可将类似的验证设计用于自动科研系统：保存原始输出、审计中间报告、要求收敛证据，独立检查关键违规。模型家族使用不同 harness，两个任务不覆盖所有材料模拟。评分依赖 rubric 和 Critic 稳定性，不是通用科研能力的测量。未独立复现。
+
+## Historical Reading Chain
+
+- **FIRST** [AiiDA 1.0 (2020)](https://arxiv.org/abs/2003.12476) — 可复现工作流、provenance。
+- [Quantum ESPRESSO (2009)](https://arxiv.org/abs/0906.2569) — 计算后端的基础。
+- [Workflows in AiiDA (2020)](https://arxiv.org/abs/2007.10312) — 工作流引擎与异常处理。
+
+## Reading checklist
+
+- [ ] 理解 Eq. 1 三项及关键违规。
+- [ ] 区分数值准确率与整体分数。
+- [ ] 对比 Skills 和 Recipes 的作用。
+- [ ] 检查 Fig. 5 的物理设置错误。
+- [ ] 阅读 SI rubric 及 AiiDA 前作。
+
+## Sources and attribution
+
+[Benchmarks, Skills and Workflows: Agentic AI for Materials Simulations — arXiv HTML v1](https://arxiv.org/html/2612.47202v1). 依据选定正文、公式及可用图注核查；不复制任何原论文图片。教学示意与解释由 AI 撰写。
