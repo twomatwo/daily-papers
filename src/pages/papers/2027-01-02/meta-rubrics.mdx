@@ -1,0 +1,78 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation"
+authors: "Anikait Singh, Chelsea Finn, Aviral Kumar, Rémi Munos"
+date: "2027-01-02"
+track: "A · Physics of AI"
+paperUrl: "https://arxiv.org/html/2612.49083v1"
+notionUrl: "https://app.notion.com/p/4477dd5567ec81f1a962c6ba0898c853"
+summary: "通过少量支持信息发现任务特定的评价规则，使用联合训练的 rubric writer 与 judge 指导搜索或策略适应。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+通过少量支持信息发现任务特定的评价规则，使用联合训练的 rubric writer 与 judge 指导搜索或策略适应。
+
+<ReadingPath quick={["Abstract","Fig. 2","Table 1"]} standard={["§3–5","Algorithm 1","Table 1–2"]} deep={["Appendix D","Candidate augmentation","Limitations"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Conceptual flow" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="5" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="75" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Support info</text><path d="M145 47 H165" stroke="#486b95" strokeWidth="2"/>
+<rect x="165" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="235" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Rubric writer</text><path d="M305 47 H325" stroke="#486b95" strokeWidth="2"/>
+<rect x="325" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="395" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Pointwise judge</text><path d="M465 47 H485" stroke="#486b95" strokeWidth="2"/>
+<rect x="485" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="555" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Search or RL</text>
+</svg>
+
+*AI-generated explanatory diagram；仅表示机制，不是原始图或数据。*
+
+## Core mechanism
+
+开放任务的 verifier 不一定比 generator 容易建立。训练时，对每项任务产生多份 rubric，再对同一候选集合评分，利用真实奖励评价预测排序。Eq. 1：
+
+$$
+\mathcal R_{\rm align}=B^{-1}\sum_b g(\hat{\mathbf r}_b,\mathbf r_b^*).
+$$
+
+默认使用 harmonic best-of-n 目标。Fig. 2 的分支采样为 8 rubrics × 8 judgments。训练后将 listwise judge 蒸馏为 pointwise verifier。部署时冻结 verifier，用支持信息推断 rubric，然后 best-of-N 或 KL 正则 LoRA：
+
+$$
+\max_\phi \mathbb E_{\tau\sim\pi_\phi}[\hat r(\tau)]-\beta D_{\rm KL}(\pi_\phi\Vert\pi_0).
+$$
+
+<details><summary>自测：候选真实奖励为 0.2、0.8、0.5，judge 给出 0.3、0.7、0.4。排序正确是否意味着数值校准正确？</summary><p>否。排序与绝对数值校准不同；前者可支持候选选择，但未保证策略更新时的奖励外推。教学数据。</p></details>
+
+## Key figures
+
+- [Fig. 2](https://arxiv.org/html/2612.49083v1) — writer 和 judge 两阶段分支 rollout；训练信号来自 oracle reward 对齐。
+- Fig. 4 — Reviews 与 DataCuration 两类任务的支持信息和目标不同。
+- Fig. 5 — Amazon Reviews 的 LoRA/GRPO 实验；比较策略适应而非单纯候选重排。
+- Tables 1–2 — 检查 support、augmentation 和 oracle 对照；不同归一化指标不能直接跨任务比较。
+
+## Authors report
+
+Amazon Reviews 在 32 samples 时：普通 support rubric judge 0.39，Meta-Rubrics 0.43，加入候选增强 0.55，对应 oracle 0.62/0.80。Data Curation 同预算：support judge 0.79，Meta-Rubrics 0.92，oracle 1.00（面板内归一化奖励，非准确率）。Fig. 5 还报告 Qwen3.6-27B 的 20 步 GRPO LoRA 适应结果。
+
+## AI interpretation / caveats
+
+适用于开放式科研 Agent 的验收规则研究：同一候选池比较评分，独立改变候选生成，再用专家或确定性程序冻结最终评估。训练依赖 oracle reward；部署支持信息不一定充分。增强候选本身扩大 oracle 上限，不能把全部增益归为 judge；策略分布偏移可能使奖励失真。未独立复现。
+
+## Historical Reading Chain
+
+- **FIRST** [G-Eval (2023)](https://arxiv.org/abs/2303.16634) — 基于规则的 LLM 评估。
+- [Training language models to follow instructions with human feedback (2022)](https://arxiv.org/abs/2203.02155) — 奖励模型及策略优化。
+
+## Reading checklist
+
+- [ ] 区分训练阶段 oracle 和部署阶段推断奖励。
+- [ ] 理解排序、稠密性和外推三种性质。
+- [ ] 比较 Table 1 同候选池与增强候选池。
+- [ ] 检查 Fig. 5 和固定 verifier 的局限。
+- [ ] 阅读 G-Eval 并设计独立过程审计对照。
+
+## Sources and attribution
+
+[Singh et al., arXiv HTML v1](https://arxiv.org/html/2612.49083v1)，CC BY 4.0；未复制原图，依据选定正文、公式、表格及图注；教学示意由 AI 制作。
+
