@@ -1,0 +1,73 @@
+---
+layout: "../../../layouts/PaperLayout.astro"
+title: "Twist-Controlled Tunneling in Graphene Double Layers Reveals its Exciton-Condensate Goldstone Modes"
+authors: "Kenneth A. Lin, Kenji Watanabe, Takashi Taniguchi, Allan H. MacDonald, Emanuel Tutuc"
+date: "2027-01-02"
+track: "C · Condensed Matter / Quantum"
+paperUrl: "https://arxiv.org/html/2612.49344v1"
+notionUrl: "https://app.notion.com/p/4487dd5567ec8166b8c0fd8698717e08"
+summary: "利用石墨烯双层的扭角为隧穿提供有限面内动量，测量激子凝聚体的集体相位模色散。"
+readingTime: "20–30 min"
+---
+import ReadingPath from "../../../components/ReadingPath.astro";
+
+## 30 秒摘要
+
+利用石墨烯双层的扭角为隧穿提供有限面内动量，测量激子凝聚体的集体相位模色散。
+
+<ReadingPath quick={["Abstract","Fig. 3(d)"]} standard={["Fig. 1–3","Table 1","pseudospin stiffness"]} deep={["原文理论讨论","涡旋与层间电容","Spielman 2001"]} />
+
+## Big Picture
+
+<svg viewBox="0 0 640 100" role="img" aria-label="Conceptual flow" style={{maxWidth:"100%",height:"auto"}}>
+<rect x="5" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="75" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Twisted layers</text><path d="M145 47 H165" stroke="#486b95" strokeWidth="2"/>
+<rect x="165" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="235" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Momentum shift</text><path d="M305 47 H325" stroke="#486b95" strokeWidth="2"/>
+<rect x="325" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="395" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Tunneling peak</text><path d="M465 47 H485" stroke="#486b95" strokeWidth="2"/>
+<rect x="485" y="20" width="140" height="55" rx="8" fill="#e9f1f9" stroke="#829ab6"/><text x="555" y="50" fontSize="11" textAnchor="middle" fill="#263b50">Mode dispersion</text>
+</svg>
+
+*AI-generated explanatory diagram；仅表示机制，不是原始图或数据。*
+
+## Core mechanism
+
+在量子 Hall 双层总填充约为 1 时，层间相干序参量可写为 $\langle c_T^\dagger c_B\rangle \propto e^{i\phi}$。连续相对相位对称性破缺使低能相位涨落形成 Goldstone 模。扭角在不同器件中设定，提供面内动量失配 $\Delta K \simeq K\theta$（小角、弧度）。低动量线性色散满足
+
+$$
+e\Delta V_{\rm Int}/2 \simeq \hbar u\Delta K .
+$$
+
+这里的半峰间距而非全峰间距对应一个激发能量。相位刚度与交换增强电容共同决定速度 $u=(e/\hbar)\sqrt{\rho/\Gamma}$。
+
+<details><summary>自测：若扭角在低动量线性范围翻倍，半峰间距如何变化？</summary><p>其他条件不变时近似翻倍。这是解析关系的教学推论，并非新增数据。</p></details>
+
+## Key figures
+
+- [Fig. 1](https://arxiv.org/html/2612.49344v1) — 器件结构与零场隧穿谱标定角度；不能把零场单粒子共振与高场集体模混淆。
+- Fig. 2 — 填充因子变化时有限角度的峰位置仍较稳定，支持集体模解释。
+- Fig. 3 — 低动量半峰间距随角度增长；在所测磁场范围相对稳定。读图时注意纵轴是半峰间距。
+ 
+## Authors report
+
+五个器件角度分别为 0、0、1、1.5、2.2 度。低动量拟合给出速度约 2.2×10^4 m/s，磁场 7–14 T 对应 d/l_B 约 0.15–0.29。作者将峰位置对填充因子及磁场的相对稳定性视为集体模证据。
+
+## AI interpretation / caveats
+
+与利用面内磁场传递动量的传统谱学不同，这里动量由器件扭角设定，跨器件的隧穿振幅、面积和电容并不完全相同。有限隧穿显式破坏相对 U(1)；涡旋、无序会影响强度及线形，不能把低动量拟合外推到任意角度。可考虑独立测量层间电容和相位刚度，以验证速度的物理来源。
+
+## Historical Reading Chain
+
+- **FIRST** [Spielman et al. (2001), Observation of a linearly dispersing collective mode in a quantum Hall ferromagnet](https://authors.library.caltech.edu/records/dg9me-k4s27) — 有限动量隧穿谱学直接前作。
+- [Spielman et al. (2000)](https://doi.org/10.1103/PhysRevLett.84.5808) — 零偏压共振实验。
+- [Hyart & Rosenow (2011)](https://doi.org/10.1103/PhysRevB.83.155315) — 隧穿线形理论。
+
+## Reading checklist
+
+- [ ] 区分单粒子共振与集体模隧穿。
+- [ ] 理解半峰间距、扭角与动量。
+- [ ] 检查 Fig. 2 的填充对照与 Fig. 3 的磁场对照。
+- [ ] 阅读历史前作，比较动量控制方法。
+
+## Sources and attribution
+
+[Lin et al., arXiv HTML v1](https://arxiv.org/html/2612.49344v1)；核查选定正文、表格及图注，未逐像素检查原图或独立复算。arXiv 非排他许可不视为允许复制，原 Figure 仅链接；教学图为 AI 自制。
+
